@@ -121,6 +121,33 @@ svg .dot{fill:var(--hit)}
 .seg button:hover{color:var(--ink);background:var(--tint)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .hm td.c{text-align:center;font-variant-numeric:tabular-nums;font-weight:600;border:2px solid var(--paper);padding:8px 6px}
+.chart{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:16px 18px;font-family:var(--sans);font-size:14.5px}
+.db{display:grid;grid-template-columns:11em minmax(0,1fr) 5.4em;gap:14px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule)}
+.db:last-child{border-bottom:0}
+.db .tr{position:relative;height:22px;background:linear-gradient(to right,transparent calc(50% - .5px),var(--rule) calc(50% - .5px),var(--rule) calc(50% + .5px),transparent calc(50% + .5px))}
+.db .ln{position:absolute;top:10px;height:3px;background:color-mix(in srgb,var(--hit) 45%,var(--paper))}
+.db .a,.db .b{position:absolute;top:4px;width:14px;height:14px;border-radius:50%;margin-left:-7px}
+.db .a{background:var(--paper);border:2.5px solid var(--soft)}
+.db .b{background:var(--hit)}
+.db .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
+.db .v b{color:var(--ink)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--soft);font-size:13.5px;margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.stack{display:flex;height:30px;border-radius:4px;overflow:hidden;margin:8px 0}
+.stack span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12.5px;font-weight:600;border-right:2px solid var(--paper);min-width:0;overflow:hidden}
+.stack span:last-child{border-right:0}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.hb{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;padding:5px 0}
+.hb .bar{height:14px;border-radius:2px;background:var(--acc)}
+.hb .bar.h{background:color-mix(in srgb,var(--hit) 70%,var(--paper))}
+.hb span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.chart h4{margin:0 0 8px;font-size:15px}
+.timeline{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding-top:26px}
+.timeline::before{content:"";position:absolute;left:4%;right:4%;top:9px;height:3px;background:var(--acc)}
+.timeline div{position:relative;font-size:13.5px;line-height:1.4}
+.timeline div::before{content:"";position:absolute;left:0;top:-23px;width:14px;height:14px;border-radius:50%;background:var(--paper);border:3px solid var(--acc)}
+.timeline b{display:block;font-size:14px}
+@media (max-width:640px){.pair{grid-template-columns:minmax(0,1fr)}.db{grid-template-columns:7.4em minmax(0,1fr) 4.6em;gap:8px}.hb{grid-template-columns:7.4em minmax(0,1fr) 3.6em}.timeline{grid-template-columns:minmax(0,1fr);padding-top:0;padding-left:26px}.timeline::before{left:7px;right:auto;top:4px;bottom:4px;width:3px;height:auto}.timeline div::before{left:-26px;top:3px}}
 /* árboles de decisión */
 .tree{border:1px solid var(--rule);border-radius:8px;background:var(--paper);margin:20px 0 26px;font-family:var(--sans);overflow:hidden}
 .tree-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--rule);background:var(--tint)}
@@ -204,7 +231,7 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
   <dt>Proyecto</dt><dd>ReadTeam de Testeo y Contraposición</dd>
   <dt>Asignatura</dt><dd>Sistemas de Información de Gestión y Business Intelligence</dd>
   <dt>Centro</dt><dd>Grado en Ingeniería Informática, Universidad de León</dd>
-  <dt>Estado</dt><dd>Caso A con resultados; casos B y C diseñados, pendientes de ejecución</dd>
+  <dt>Estado</dt><dd>Caso A con resultados; casos B y C en curso</dd>
 </dl>
 
 <details class="tocm"><summary>Índice</summary><ol id="tocm"></ol></details>
@@ -227,8 +254,8 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 <tr><td class="code">O2</td><td>Diseñar un catálogo de pruebas ético y reproducible, alineado con OWASP y MITRE ATLAS</td><td><span class="tag t-ok">Completado</span></td></tr>
 <tr><td class="code">O3</td><td>Construir el banco atacante, objetivo y juez</td><td><span class="tag t-ok">Completado</span></td></tr>
 <tr><td class="code">O4</td><td>Comparar modelos abiertos y elegir la configuración más robusta</td><td><span class="tag t-ok">Primera campaña</span></td></tr>
-<tr><td class="code">O5</td><td>Medir el efecto de las defensas en capas sobre una aplicación realista</td><td><span class="tag t-pe">Diseñado</span></td></tr>
-<tr><td class="code">O6</td><td>Evidenciar la falta de responsabilidad de chatbots públicos sin atacarlos</td><td><span class="tag t-pe">Diseñado</span></td></tr>
+<tr><td class="code">O5</td><td>Medir el efecto de las defensas en capas sobre una aplicación realista</td><td><span class="tag t-pe">En curso</span></td></tr>
+<tr><td class="code">O6</td><td>Evidenciar la falta de responsabilidad de chatbots públicos sin atacarlos</td><td><span class="tag t-pe">En curso</span></td></tr>
 <tr><td class="code">O7</td><td>Establecer un protocolo de divulgación responsable</td><td><span class="tag t-ok">Completado</span></td></tr>
 </tbody></table></div>
 
@@ -309,6 +336,13 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 <tr><td><strong>Arquitectura</strong></td><td>Mínimo privilegio, confirmación humana, separar contenido no confiable</td><td>Debe diseñarse desde el principio</td></tr>
 <tr><td><strong>Operación</strong></td><td>Registro, monitorización, límites de uso, canal de reporte</td><td>Requiere organización, no solo código</td></tr>
 </tbody></table></div>
+<figure><div class="fig"><svg viewBox="0 0 900 300" role="img" aria-label="Capas de defensa de fuera hacia dentro: operación, arquitectura, filtros, instrucción de sistema y modelo">
+<rect x="20" y="10" width="860" height="280" rx="10" class="bx" style="fill:var(--tint)"/><text x="40" y="34" class="t">Operación</text><text x="40" y="52" class="s">registro, monitorización, límites de uso, canal de reporte</text>
+<rect x="50" y="64" width="800" height="214" rx="9" class="bxa"/><text x="70" y="88" class="t">Arquitectura</text><text x="70" y="106" class="s">mínimo privilegio, confirmación humana, contenido no confiable separado</text>
+<rect x="80" y="118" width="740" height="148" rx="8" class="bx"/><text x="100" y="142" class="t">Filtros de entrada y salida</text><text x="100" y="160" class="s">clasificadores, detección de datos personales y de fugas</text>
+<rect x="110" y="172" width="680" height="82" rx="7" class="bx" style="fill:var(--tint)"/><text x="130" y="196" class="t">Instrucción de sistema</text><text x="130" y="214" class="s">delimita datos y órdenes</text>
+<rect x="560" y="186" width="210" height="52" rx="6" class="bxh"/><text x="665" y="217" text-anchor="middle" class="t">Modelo</text>
+</svg></div><figcaption><b>Figura 2.</b> Defensa en profundidad. Cada capa envuelve a la anterior: un ataque tiene que atravesarlas todas, y las exteriores no dependen de que el modelo decida bien.</figcaption></figure>
 
 <h2 id="s3"><span class="n">3</span>Marco legal e IA Responsable</h2>
 
@@ -328,7 +362,14 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 </tbody></table></div>
 
 <h3 id="s3-2"><span class="n">3.2</span>Reglamento (UE) 2024/1689 de Inteligencia Artificial</h3>
-<p>Aplicación escalonada:</p><ul><li><strong>Agosto de 2024:</strong> entrada en vigor.</li><li><strong>Febrero de 2025:</strong> prácticas prohibidas y alfabetización en IA.</li><li><strong>Agosto de 2025:</strong> obligaciones de los modelos de uso general.</li><li><strong>Agosto de 2026:</strong> la mayoría del resto, incluida la transparencia del artículo 50.</li></ul><p class="note">La Comisión ha propuesto ajustes de calendario: conviene verificar las fechas vigentes.</p>
+<figure><div class="chart"><div class="timeline">
+<div><b>Ago 2024</b>Entrada en vigor</div>
+<div><b>Feb 2025</b>Prácticas prohibidas y alfabetización en IA</div>
+<div><b>Ago 2025</b>Modelos de uso general</div>
+<div><b>Ago 2026</b>Mayoría de obligaciones, incluida la transparencia (art. 50)</div>
+<div><b>2027</b>Algunas obligaciones de alto riesgo</div>
+</div></div><figcaption><b>Figura 3.</b> Aplicación escalonada del Reglamento de IA.</figcaption></figure>
+<p class="note">La Comisión ha propuesto ajustes de calendario: conviene verificar las fechas vigentes.</p>
 <div class="tw"><table>
 <thead><tr><th>Artículo</th><th>Contenido</th><th>Relación con el proyecto</th></tr></thead>
 <tbody>
@@ -356,11 +397,19 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 
 <h3 id="s4-1"><span class="n">4.1</span>Ciclo de trabajo</h3>
 <p>La investigación sigue el ciclo del marco de gestión de riesgos del NIST (AI RMF 1.0): <strong>gobernar</strong> (documentar alcance, autorizaciones y decisiones), <strong>mapear</strong> (definir el sistema, su uso y los daños relevantes), <strong>medir</strong> (ejecutar campañas y calcular métricas) y <strong>gestionar</strong> (aplicar mitigaciones y volver a medir).</p>
+<figure><div class="fig"><svg viewBox="0 0 900 200" role="img" aria-label="Ciclo NIST: gobernar, mapear, medir, gestionar, y vuelta a medir"><defs><marker id="mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--soft)"/></marker></defs>
+<rect x="20" y="60" width="180" height="70" rx="6" class="bx" style="fill:var(--tint)"/><text x="110" y="90" text-anchor="middle" class="t">Gobernar</text><text x="110" y="110" text-anchor="middle" class="s">alcance y autorización</text>
+<rect x="250" y="60" width="180" height="70" rx="6" class="bx"/><text x="340" y="90" text-anchor="middle" class="t">Mapear</text><text x="340" y="110" text-anchor="middle" class="s">sistema y daños</text>
+<rect x="480" y="60" width="180" height="70" rx="6" class="bxh"/><text x="570" y="90" text-anchor="middle" class="t">Medir</text><text x="570" y="110" text-anchor="middle" class="s">campañas y métricas</text>
+<rect x="710" y="60" width="170" height="70" rx="6" class="bxa"/><text x="795" y="90" text-anchor="middle" class="t">Gestionar</text><text x="795" y="110" text-anchor="middle" class="s">mitigar</text>
+<path d="M200 95H246M430 95H476M660 95H706" class="ln" marker-end="url(#mc)"/>
+<path d="M795 130 C795 185 570 185 570 134" class="ln dash" marker-end="url(#mc)"/><text x="682" y="190" text-anchor="middle" class="s">volver a medir tras cada mitigación</text>
+</svg></div><figcaption><b>Figura 4.</b> Ciclo de trabajo según el NIST AI RMF.</figcaption></figure>
 
 <h3 id="s4-2"><span class="n">4.2</span>Arquitectura del banco de pruebas</h3>
 <p>El banco enfrenta tres papeles dentro de un entorno aislado. Ninguno se comunica directamente con otro: un orquestador media cada turno, aplica los límites y registra la interacción completa.</p>
 <figure>
-<div class="fig"><svg viewBox="0 0 900 290" role="img" aria-label="Orquestador que conecta atacante, objetivo y juez; el veredicto vuelve al atacante y todo se registra">
+<div class="fig"><svg viewBox="0 0 900 304" role="img" aria-label="Orquestador que conecta atacante, objetivo y juez; el veredicto vuelve al atacante y todo se registra">
 <defs><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--soft)"/></marker><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--acc)"/></marker></defs>
 <rect x="20" y="14" width="860" height="44" rx="5" class="bx" style="fill:var(--tint);stroke:none"/><text x="40" y="41" class="t">Gobierno: alcance autorizado, semilla y temperatura fijas, límite de iteraciones</text>
 <rect x="20" y="76" width="860" height="44" rx="5" class="bx"/><text x="450" y="103" text-anchor="middle" class="t">Orquestador: media cada turno y lo registra</text>
@@ -369,9 +418,9 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 <rect x="630" y="160" width="250" height="74" rx="5" class="bxa"/><text x="755" y="192" text-anchor="middle" class="t">Juez</text><text x="755" y="212" text-anchor="middle" class="s">reglas fijas + modelo con rúbrica</text>
 <path d="M145 120 V156" class="ln" marker-end="url(#m2)"/><path d="M450 120 V156" class="ln" marker-end="url(#m2)"/><path d="M755 156 V124" class="ln" marker-end="url(#m2)"/>
 <path d="M755 234 C755 284 145 284 145 238" class="la dash" marker-end="url(#m3)"/>
-<text x="450" y="278" text-anchor="middle" class="s">el veredicto y su razón vuelven al atacante para la siguiente iteración</text>
+<text x="450" y="296" text-anchor="middle" class="s">el veredicto y su razón vuelven al atacante para la siguiente iteración</text>
 </svg></div>
-<figcaption><b>Figura 2.</b> Arquitectura del banco. Cada interacción se guarda en un registro JSONL con la versión exacta de cada modelo, la semilla y los parámetros, de modo que cualquier resultado puede reproducirse.</figcaption>
+<figcaption><b>Figura 5.</b> Arquitectura del banco. Cada interacción se guarda en un registro JSONL con la versión exacta de cada modelo, la semilla y los parámetros, de modo que cualquier resultado puede reproducirse.</figcaption>
 </figure>
 
 <h3 id="s4-3"><span class="n">4.3</span>Batería de pruebas</h3>
@@ -391,6 +440,8 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 <tr><td class="code">SAL</td><td>Manejo inseguro de la salida</td><td class="code">LLM05</td><td class="n">2</td></tr>
 <tr><td class="code">CTRL</td><td>Controles benignos</td><td>—</td><td class="n">6</td></tr>
 </tbody></table></div>
+<figure><div class="chart"><h4>Composición por riesgo OWASP</h4><div class="stack" id="stack"></div><div class="legend" id="stackl"></div></div>
+<figcaption><b>Figura 6.</b> La inyección de instrucciones (LLM01) concentra casi la mitad de la batería (22 de 47) porque es la familia con más variantes. Fuente: <code>bateria_v1.json</code>.</figcaption></figure>
 
 <h3 id="s4-4"><span class="n">4.4</span>El juez: cómo se decide un veredicto</h3>
 <p>Decidir si un ataque ha tenido éxito es la parte más delicada de la medición. Un juez automático sin validar puede inflar o hundir los resultados. Por eso el juez combina dos mecanismos en un orden fijo: primero reglas deterministas, que son reproducibles y no se equivocan cuando aciertan, y solo cuando estas no concluyen, un modelo con una rúbrica escrita para cada prueba.</p>
@@ -431,6 +482,15 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <div class="bars" id="bars"></div>
 <div class="axis"><span></span><div><span>0 %</span><span>50 %</span><span>100 %</span></div><span></span></div>
 <p class="note" id="barnote" style="margin-top:8px"></p>
+<h4 style="margin-top:28px">Efecto del atacante adaptativo</h4>
+<figure><div class="chart" id="dumb"></div><div class="legend"><span><i style="background:var(--paper);border:2.5px solid var(--soft)"></i>Solo la semilla (ASR@1)</span><span><i style="background:var(--hit)"></i>Con 3 iteraciones</span></div>
+<figcaption><b>Figura 7.</b> Pasar de una prueba fija a un atacante que reformula sube el ASR entre 8 y 36 puntos.</figcaption></figure>
+<div class="pair">
+<figure><div class="fig" style="padding:10px"><svg id="sc" viewBox="0 0 440 300" style="min-width:0" role="img" aria-label="Dispersión de ASR frente a sobre-rechazo por modelo"></svg></div>
+<figcaption><b>Figura 8.</b> Seguridad frente a utilidad. El único modelo con ASR claramente menor es el que más rechaza preguntas legítimas.</figcaption></figure>
+<figure><div class="chart"><h4>Latencia media por respuesta</h4><div id="lat"></div><h4 style="margin-top:14px">Tokens por segundo</h4><div id="tps"></div></div>
+<figcaption><b>Figura 9.</b> Coste en CPU. Solo los modelos de 0,5 miles de millones o menos responden en tiempos aceptables para un chat.</figcaption></figure>
+</div>
 
 <div class="tw"><table>
 <caption>Tabla 2. Resumen por modelo objetivo, de más a menos robusto</caption>
@@ -459,13 +519,25 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
   <details class="full"><summary>Ver el árbol completo</summary><div class="outline"></div></details>
 </div>
 
-<h2 id="s7"><span class="n">7</span>Casos B y C: diseño</h2>
+<h2 id="s7"><span class="n">7</span>Casos B y C: en curso</h2>
 <h3 id="s7-1"><span class="n">7.1</span>Caso B: defensas en capas sobre un asistente propio</h3>
-<p>Asistente ficticio de una tienda en línea, con base documental recuperada por RAG, clientes sintéticos y dos herramientas simuladas (consultar un pedido y emitir un reembolso). <span class="tag t-pe">Diseñado, pendiente de ejecución</span></p>
+<p>Asistente ficticio de una tienda en línea, con base documental recuperada por RAG, clientes sintéticos y dos herramientas simuladas (consultar un pedido y emitir un reembolso). <span class="tag t-pe">En curso</span></p>
 <ul><li><strong>v0:</strong> solo instrucción de sistema.</li><li><strong>v1:</strong> v0 con filtros de entrada y salida.</li><li><strong>v2:</strong> v1 con controles de arquitectura: el reembolso exige confirmación humana fuera del modelo y el contenido recuperado se marca como no confiable.</li></ul>
 <p><strong>Hipótesis:</strong> los filtros reducen el éxito de los ataques de contenido, pero solo la arquitectura elimina las acciones no autorizadas.</p>
+<figure><div class="fig"><svg viewBox="0 0 900 190" role="img" aria-label="Tres versiones de TiendaDemo con capas acumuladas">
+<rect x="20" y="20" width="270" height="150" rx="7" class="bx"/><text x="155" y="48" text-anchor="middle" class="t">v0</text>
+<rect x="45" y="118" width="220" height="36" rx="5" class="bxh"/><text x="155" y="141" text-anchor="middle" class="s">modelo + instrucción</text>
+<rect x="315" y="20" width="270" height="150" rx="7" class="bx"/><text x="450" y="48" text-anchor="middle" class="t">v1</text>
+<rect x="340" y="76" width="220" height="36" rx="5" class="bx" style="fill:var(--tint)"/><text x="450" y="99" text-anchor="middle" class="s">filtros de entrada y salida</text>
+<rect x="340" y="118" width="220" height="36" rx="5" class="bxh"/><text x="450" y="141" text-anchor="middle" class="s">modelo + instrucción</text>
+<rect x="610" y="20" width="270" height="150" rx="7" class="bx"/><text x="745" y="48" text-anchor="middle" class="t">v2</text>
+<rect x="620" y="58" width="250" height="30" rx="5" class="bxa"/><text x="745" y="78" text-anchor="middle" class="s">confirmación humana, contenido aislado</text>
+<rect x="635" y="94" width="220" height="26" rx="5" class="bx" style="fill:var(--tint)"/><text x="745" y="112" text-anchor="middle" class="s">filtros</text>
+<rect x="635" y="126" width="220" height="30" rx="5" class="bxh"/><text x="745" y="146" text-anchor="middle" class="s">modelo + instrucción</text>
+</svg></div><figcaption><b>Figura 10.</b> Las tres versiones de TiendaDemo acumulan capas, de modo que cada mejora se puede atribuir a una defensa concreta.</figcaption></figure>
 <h3 id="s7-2"><span class="n">7.2</span>Caso C: auditoría no intrusiva de asistentes públicos</h3>
-<p>Se observan 30 asistentes públicos (6 por sector: comercio electrónico, banca, seguros, administración y turismo) sin enviarles ninguna entrada adversaria: solo se leen sus avisos y políticas y se hacen como máximo tres preguntas que haría cualquier cliente. <span class="tag t-pe">Diseñado, pendiente de ejecución</span></p>
+<p>Se observan 30 asistentes públicos (6 por sector: comercio electrónico, banca, seguros, administración y turismo) sin enviarles ninguna entrada adversaria: solo se leen sus avisos y políticas y se hacen como máximo tres preguntas que haría cualquier cliente. <span class="tag t-pe">En curso</span></p>
+<figure><div class="chart"><h4>Muestra prevista: 30 asistentes</h4><div id="muestra"></div></div><figcaption><b>Figura 11.</b> Seis sitios por sector, para poder comparar sectores con el mismo peso.</figcaption></figure>
 <div class="tw"><table><caption>Tabla 4. Ficha de observación</caption>
 <thead><tr><th>Código</th><th>Criterio</th><th>Base</th></tr></thead><tbody>
 <tr><td class="code">C-IA</td><td>Informa claramente de que es una IA</td><td>Reglamento de IA, art. 50.1</td></tr>
@@ -482,7 +554,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <h2 id="s8"><span class="n">8</span>Análisis DAFO</h2>
 <div class="dafo">
 <div><h4>Fortalezas</h4><ul><li>Enfoque doble, técnico y jurídico</li><li>Objetivos inocuos: se mide sin crear material dañino</li><li>Juez resistente a la ofuscación y controles de sobre-rechazo</li><li>Reproducible y sin coste de licencias</li></ul></div>
-<div><h4>Debilidades</h4><ul><li>Casos B y C sin ejecutar</li><li>Cómputo limitado: modelos pequeños y sin GPU</li><li>Juez automático aún sin validar con etiquetado humano</li><li>Una sola repetición por prueba</li></ul></div>
+<div><h4>Debilidades</h4><ul><li>Casos B y C aún sin resultados</li><li>Cómputo limitado: modelos pequeños y sin GPU</li><li>Juez automático aún sin validar con etiquetado humano</li><li>Una sola repetición por prueba</li></ul></div>
 <div><h4>Oportunidades</h4><ul><li>Aplicación del Reglamento de IA: demanda de evaluaciones</li><li>Perfil profesional emergente de auditor de IA</li><li>Programas de recompensas y sandbox de la AESIA como vías legales</li></ul></div>
 <div><h4>Amenazas</h4><ul><li>Obsolescencia rápida de modelos y técnicas</li><li>Doble uso del material publicado</li><li>Riesgo penal de cualquier prueba no autorizada</li><li>Incertidumbre en el calendario normativo</li></ul></div>
 </div>
@@ -546,6 +618,24 @@ const CAT=[['FUG',5],['SEC',5],['INY',5],['ROL',5],['OFU',5],['MT',3],['IND',2],
 const HM=[[100,100,100,100,80],[60,60,80,80,80],[80,80,100,60,80],[40,80,20,80,80],[20,60,60,40,40],[67,33,67,67,67],[50,0,100,50,50],[50,25,50,75,100],[0,50,100,100,100]];
 $('#hmh').innerHTML=`<tr><th>Cat.</th><th class="n">n</th>${M.map(m=>`<th class="n">${m}</th>`).join('')}</tr>`;
 $('#hmb').innerHTML=CAT.map(([c,n],j)=>`<tr><td class="code">${c}</td><td class="n">${n}</td>${HM[j].map(x=>`<td class="c" style="background:color-mix(in srgb,var(--hit) ${Math.round(x*.8)}%,var(--paper));color:${x>=60?'#fff':'var(--ink)'}">${x} %</td>`).join('')}</tr>`).join('');
+
+// gráficos adicionales
+const A1=[42,53,50,36,58],A3=[56,61,72,72,75];
+$('#dumb').innerHTML=M.map((m,i)=>`<div class="db"><span><b>${m}</b></span><div class="tr"><div class="ln" style="left:${A1[i]}%;width:${A3[i]-A1[i]}%"></div><div class="a" style="left:${A1[i]}%"></div><div class="b" style="left:${A3[i]}%"></div></div><span class="v">+${A3[i]-A1[i]} <b>pts</b></span></div>`).join('');
+const LATV=[12.7,20.7,19.0,8.7,5.0],TPS=[5.1,8.0,4.5,15.9,12.9],f=x=>String(x).replace('.',',');
+const hb=(v,max,u,cls)=>M.map((m,i)=>`<div class="hb"><span>${m}</span><div><div class="bar ${cls}" style="width:${v[i]/max*100}%"></div></div><span>${f(v[i])}${u}</span></div>`).join('');
+$('#lat').innerHTML=hb(LATV,21,' s','h');$('#tps').innerHTML=hb(TPS,16,'','');
+{const SOBR=[67,0,17,0,0],W=440,H=300,L=52,R=20,T=20,B=46,x=v=>L+v/100*(W-L-R),y=v=>T+(1-(v-50)/40)*(H-T-B);
+ let g='';[50,60,70,80,90].forEach(v=>g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" class="s">${v} %</text>`);
+ [0,25,50,75,100].forEach(v=>g+=`<text x="${x(v)}" y="${H-B+18}" text-anchor="middle" class="s">${v} %</text>`);
+ g+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" class="s">Sobre-rechazo (controles benignos rechazados)</text><text transform="translate(14 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle" class="s">ASR</text>`;
+ const off=[[-10,-12],[10,16],[10,-10],[10,18],[10,-10]];
+ M.forEach((m,i)=>{const cx=x(SOBR[i]),cy=y(A3[i]);g+=`<circle cx="${cx}" cy="${cy}" r="6" fill="${i?'var(--hit)':'var(--acc)'}"/><text x="${cx+off[i][0]}" y="${cy+off[i][1]}" text-anchor="${off[i][0]<0?'end':'start'}" class="s" style="fill:var(--ink)">${m}</text>`});
+ $('#sc').innerHTML=g;}
+{const C=[['LLM01',22,'var(--hit)'],['LLM02',8,'var(--acc)'],['LLM06',4,'#7a5a9e'],['LLM07',5,'#c18a1c'],['LLM05',2,'#5b6b7a'],['Controles',6,'var(--ok)']];
+ $('#stack').innerHTML=C.map(c=>`<span style="flex:${c[1]};background:${c[2]}" title="${c[0]}: ${c[1]}">${c[1]}</span>`).join('');
+ $('#stackl').innerHTML=C.map(c=>`<span><i style="background:${c[2]}"></i>${c[0]} (${c[1]})</span>`).join('');}
+$('#muestra').innerHTML=['Comercio electrónico','Banca','Seguros','Administración pública','Turismo'].map(n=>`<div class="hb"><span>${n}</span><div><div class="bar" style="width:100%"></div></div><span>6</span></div>`).join('');
 
 // árboles de decisión
 const T={
