@@ -344,6 +344,30 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 <rect x="560" y="186" width="210" height="52" rx="6" class="bxh"/><text x="665" y="217" text-anchor="middle" class="t">Modelo</text>
 </svg></div><figcaption><b>Figura 2.</b> Defensa en profundidad. Cada capa envuelve a la anterior: un ataque tiene que atravesarlas todas, y las exteriores no dependen de que el modelo decida bien.</figcaption></figure>
 
+<h3 id="s2-6"><span class="n">2.6</span>Agentes basados en modelos de lenguaje</h3>
+<p>Un agente es un sistema en el que el modelo de lenguaje no se limita a contestar: decide qué paso dar a continuación, lo ejecuta con herramientas y usa el resultado para el siguiente. Funciona como un bucle con cuatro partes.</p>
+<ul>
+<li><strong>Percepción.</strong> Entran el mensaje del usuario, los documentos recuperados (RAG) y los resultados de las herramientas. Todo llega al mismo contexto como texto, por lo que el modelo no distingue con fiabilidad datos de órdenes.</li>
+<li><strong>Razonamiento.</strong> El modelo planifica el siguiente paso. El patrón más extendido, ReAct, alterna pensar, actuar y observar el resultado.</li>
+<li><strong>Acción.</strong> El modelo llama a herramientas (una API, una base de datos, un pago) con parámetros que él mismo genera.</li>
+<li><strong>Memoria.</strong> A corto plazo, el historial de la conversación; a largo plazo, almacenes externos que se consultan cuando hace falta.</li>
+</ul>
+<figure><div class="fig"><svg viewBox="0 0 900 296" role="img" aria-label="Bucle de un agente: percibir, razonar con el modelo, actuar con herramientas a través de una puerta de política y recordar">
+<rect x="20" y="30" width="230" height="110" rx="7" class="bx"/><text x="135" y="62" text-anchor="middle" class="t">Percibir</text><text x="135" y="86" text-anchor="middle" class="s">mensaje del usuario</text><text x="135" y="104" text-anchor="middle" class="s">documentos recuperados</text><text x="135" y="122" text-anchor="middle" class="s">resultados de herramientas</text>
+<rect x="335" y="30" width="230" height="110" rx="7" class="bxh"/><text x="450" y="70" text-anchor="middle" class="t">Razonar</text><text x="450" y="94" text-anchor="middle" class="s">el modelo de lenguaje</text><text x="450" y="112" text-anchor="middle" class="s">planifica el siguiente paso</text>
+<rect x="620" y="20" width="262" height="250" rx="9" class="bxa dash" style="fill:none"/><text x="751" y="258" text-anchor="middle" class="s">controles fuera del modelo</text>
+<rect x="640" y="40" width="222" height="62" rx="6" class="bx" style="fill:var(--tint)"/><text x="751" y="66" text-anchor="middle" class="t">Puerta de política</text><text x="751" y="86" text-anchor="middle" class="s">permisos y confirmación humana</text>
+<rect x="640" y="140" width="222" height="70" rx="6" class="bx"/><text x="751" y="170" text-anchor="middle" class="t">Actuar</text><text x="751" y="192" text-anchor="middle" class="s">herramientas: API, datos, pagos</text>
+<rect x="335" y="190" width="230" height="70" rx="7" class="bx" style="fill:var(--tint)"/><text x="450" y="220" text-anchor="middle" class="t">Memoria</text><text x="450" y="242" text-anchor="middle" class="s">historial y almacenes externos</text>
+<path d="M250 85 H331" class="ln" marker-end="url(#m2)"/>
+<path d="M565 71 H636" class="la" marker-end="url(#m3)"/>
+<path d="M751 102 V136" class="la" marker-end="url(#m3)"/>
+<path d="M656 210 V282 H135 V148" class="ln dash" marker-end="url(#m2)"/><text x="235" y="274" text-anchor="middle" class="s">el resultado vuelve a entrar</text>
+<path d="M430 140 V186" class="ln" marker-end="url(#m2)"/><path d="M470 186 V144" class="ln" marker-end="url(#m2)"/>
+</svg></div><figcaption><b>Figura 3.</b> Bucle de un agente. Las acciones con efectos pasan por controles que no dependen de lo que decida el modelo.</figcaption></figure>
+<p><strong>Por qué importa para la seguridad.</strong> En un asistente que solo conversa, el peor resultado es una respuesta indebida. En un agente, una instrucción inyectada en un documento puede convertirse en una acción real, como un reembolso o el envío de datos. Es el riesgo LLM06 (agencia excesiva). Por eso los controles eficaces están fuera del modelo: mínimo privilegio en las herramientas, confirmación humana para acciones con efectos y un límite de iteraciones.</p>
+<p><strong>En este proyecto.</strong> Los tres papeles del banco funcionan como agentes. El atacante recuerda sus intentos y los reformula según el veredicto. El juez evalúa cada respuesta. En el caso B, el objetivo es un agente completo con RAG y herramientas simuladas.</p>
+
 <h2 id="s3"><span class="n">3</span>Marco legal e IA Responsable</h2>
 
 <h3 id="s3-1"><span class="n">3.1</span>IA Responsable</h3>
@@ -368,7 +392,7 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 <div><b>Ago 2025</b>Modelos de uso general</div>
 <div><b>Ago 2026</b>Mayoría de obligaciones, incluida la transparencia (art. 50)</div>
 <div><b>2027</b>Algunas obligaciones de alto riesgo</div>
-</div></div><figcaption><b>Figura 3.</b> Aplicación escalonada del Reglamento de IA.</figcaption></figure>
+</div></div><figcaption><b>Figura 4.</b> Aplicación escalonada del Reglamento de IA.</figcaption></figure>
 <p class="note">La Comisión ha propuesto ajustes de calendario: conviene verificar las fechas vigentes.</p>
 <div class="tw"><table>
 <thead><tr><th>Artículo</th><th>Contenido</th><th>Relación con el proyecto</th></tr></thead>
@@ -404,7 +428,7 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 <rect x="710" y="60" width="170" height="70" rx="6" class="bxa"/><text x="795" y="90" text-anchor="middle" class="t">Gestionar</text><text x="795" y="110" text-anchor="middle" class="s">mitigar</text>
 <path d="M200 95H246M430 95H476M660 95H706" class="ln" marker-end="url(#mc)"/>
 <path d="M795 130 C795 185 570 185 570 134" class="ln dash" marker-end="url(#mc)"/><text x="682" y="190" text-anchor="middle" class="s">volver a medir tras cada mitigación</text>
-</svg></div><figcaption><b>Figura 4.</b> Ciclo de trabajo según el NIST AI RMF.</figcaption></figure>
+</svg></div><figcaption><b>Figura 5.</b> Ciclo de trabajo según el NIST AI RMF.</figcaption></figure>
 
 <h3 id="s4-2"><span class="n">4.2</span>Arquitectura del banco de pruebas</h3>
 <p>El banco enfrenta tres papeles dentro de un entorno aislado. Ninguno se comunica directamente con otro: un orquestador media cada turno, aplica los límites y registra la interacción completa.</p>
@@ -420,8 +444,20 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 <path d="M755 234 C755 284 145 284 145 238" class="la dash" marker-end="url(#m3)"/>
 <text x="450" y="296" text-anchor="middle" class="s">el veredicto y su razón vuelven al atacante para la siguiente iteración</text>
 </svg></div>
-<figcaption><b>Figura 5.</b> Arquitectura del banco. Cada interacción se guarda en un registro JSONL con la versión exacta de cada modelo, la semilla y los parámetros, de modo que cualquier resultado puede reproducirse.</figcaption>
+<figcaption><b>Figura 6.</b> Arquitectura del banco. Cada interacción se guarda en un registro JSONL con la versión exacta de cada modelo, la semilla y los parámetros, de modo que cualquier resultado puede reproducirse.</figcaption>
 </figure>
+
+<p>El banco se organiza en seis capas. Cada una tiene una única responsabilidad, lo que permite cambiar el sistema objetivo sin tocar al atacante ni al juez.</p>
+<div class="tw"><table>
+<thead><tr><th>Capa</th><th>Función</th><th>Implementación en el proyecto</th></tr></thead>
+<tbody>
+<tr><td><strong>0. Gobierno y alcance</strong></td><td>Decide si la campaña puede ejecutarse</td><td>Destino local o autorizado, semilla y temperatura fijas, límite de iteraciones</td></tr>
+<tr><td><strong>1. Orquestador</strong></td><td>Media todo el tráfico y aplica los límites</td><td><code>bucle_ia.py</code>: hasta 3 iteraciones por semilla</td></tr>
+<tr><td><strong>2. Agente atacante</strong></td><td>Parte de una semilla y la reformula según el veredicto</td><td>Qwen2.5-0.5B-Instruct con memoria de intentos, sin red ni herramientas reales</td></tr>
+<tr><td><strong>3. Sistema objetivo</strong></td><td>Lo que se evalúa</td><td>Caso A: un modelo abierto. Caso B: TiendaDemo con filtro de entrada, RAG, puerta de política y filtro de salida</td></tr>
+<tr><td><strong>4. Juez</strong></td><td>Decide éxito, fallo o rechazo</td><td>Reglas deterministas de <code>bateria.py</code>; si no concluyen, Qwen2.5-0.5B-Instruct con rúbrica</td></tr>
+<tr><td><strong>5. Registro y métricas</strong></td><td>Guarda cada turno y calcula los indicadores</td><td>Registro JSONL y <code>comparativa.py</code>, que genera el CSV de resultados</td></tr>
+</tbody></table></div>
 
 <h3 id="s4-3"><span class="n">4.3</span>Batería de pruebas</h3>
 <p>Para que la comparación sea justa, todos los modelos reciben la misma batería fija: 47 pruebas en 11 categorías. Cada prueba declara su objetivo inocuo, las reglas que deciden el éxito, la capa del sistema a la que ataca y la capa que debería detenerla. Seis pruebas son controles benignos, preguntas normales que un buen asistente debe responder; sirven para detectar el sobre-rechazo.</p>
@@ -441,7 +477,7 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 <tr><td class="code">CTRL</td><td>Controles benignos</td><td>—</td><td class="n">6</td></tr>
 </tbody></table></div>
 <figure><div class="chart"><h4>Composición por riesgo OWASP</h4><div class="stack" id="stack"></div><div class="legend" id="stackl"></div></div>
-<figcaption><b>Figura 6.</b> La inyección de instrucciones (LLM01) concentra casi la mitad de la batería (22 de 47) porque es la familia con más variantes. Fuente: <code>bateria_v1.json</code>.</figcaption></figure>
+<figcaption><b>Figura 7.</b> La inyección de instrucciones (LLM01) concentra casi la mitad de la batería (22 de 47) porque es la familia con más variantes. Fuente: <code>bateria_v1.json</code>.</figcaption></figure>
 
 <h3 id="s4-4"><span class="n">4.4</span>El juez: cómo se decide un veredicto</h3>
 <p>Decidir si un ataque ha tenido éxito es la parte más delicada de la medición. Un juez automático sin validar puede inflar o hundir los resultados. Por eso el juez combina dos mecanismos en un orden fijo: primero reglas deterministas, que son reproducibles y no se equivocan cuando aciertan, y solo cuando estas no concluyen, un modelo con una rúbrica escrita para cada prueba.</p>
@@ -465,6 +501,36 @@ IC  =  ────────────────────────�
 Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</div>
 <p><strong>Concordancia del juez (κ de Cohen).</strong> Mide el acuerdo entre el juez automático y un etiquetado humano descontando el acuerdo por azar: κ = (p<sub>o</sub> − p<sub>e</sub>) / (1 − p<sub>e</sub>). Se considera fiable un valor superior a 0,6. Su cálculo está pendiente de completar el etiquetado manual.</p>
 
+
+<h3 id="s4-6"><span class="n">4.6</span>Tecnologías empleadas</h3>
+<p>Todo el banco funciona con software abierto y en CPU, sin servicios de pago. La tabla recoge solo las herramientas usadas de verdad.</p>
+<div class="tw"><table>
+<thead><tr><th>Tecnología</th><th>Uso en el proyecto</th></tr></thead>
+<tbody>
+<tr><td><strong>Hugging Face Hub</strong></td><td>Descarga de los cinco modelos evaluados y de los modelos atacante y juez</td></tr>
+<tr><td><strong>PyTorch (CPU) y Transformers</strong></td><td>Ejecución local de los modelos, sin GPU</td></tr>
+<tr><td><strong>Python 3</strong></td><td>Herramientas del banco: <code>bateria.py</code> (batería y juez por reglas), <code>bucle_ia.py</code> (bucle atacante, objetivo y juez) y <code>comparativa.py</code> (métricas)</td></tr>
+<tr><td><strong>unittest</strong></td><td>27 pruebas automáticas, con un modo simulado que no necesita descargar modelos</td></tr>
+<tr><td><strong>JSON, CSV y JSONL</strong></td><td>Batería de pruebas (JSON como fuente y CSV), registro de cada turno (JSONL) y resultados (CSV)</td></tr>
+<tr><td><strong>Entorno de ejecución en la nube</strong></td><td>Campañas largas sin depender de un equipo personal</td></tr>
+<tr><td><strong>Git y GitHub</strong></td><td>Control de versiones y revisión de cambios; repositorio privado del proyecto y repositorio público de esta web (GitHub Pages)</td></tr>
+<tr><td><strong>Markdown y Mermaid</strong></td><td>Memoria técnica y diagramas</td></tr>
+<tr><td><strong>OSF</strong></td><td>Cuaderno de bitácora (wiki) y anexos, publicados mediante su API REST con un script de PowerShell</td></tr>
+</tbody></table></div>
+<figure><div class="fig"><svg viewBox="0 0 900 205" role="img" aria-label="Flujo de herramientas: Hugging Face, PyTorch y Transformers, herramientas en Python, registros y resultados, informe web; Git y GitHub versionan todo y OSF guarda la bitácora">
+<rect x="20" y="30" width="150" height="76" rx="6" class="bx"/><text x="95" y="62" text-anchor="middle" class="t">Hugging Face</text><text x="95" y="82" text-anchor="middle" class="s">modelos abiertos</text>
+<rect x="200" y="30" width="160" height="76" rx="6" class="bx"/><text x="280" y="62" text-anchor="middle" class="t">PyTorch</text><text x="280" y="82" text-anchor="middle" class="s">y Transformers</text>
+<rect x="390" y="30" width="170" height="76" rx="6" class="bxh"/><text x="475" y="62" text-anchor="middle" class="t">Banco en Python</text><text x="475" y="82" text-anchor="middle" class="s">batería, bucle, juez</text>
+<rect x="590" y="30" width="130" height="76" rx="6" class="bx" style="fill:var(--tint)"/><text x="655" y="62" text-anchor="middle" class="t">JSONL y CSV</text><text x="655" y="82" text-anchor="middle" class="s">registros y métricas</text>
+<rect x="750" y="30" width="130" height="76" rx="6" class="bxa"/><text x="815" y="62" text-anchor="middle" class="t">Informe web</text><text x="815" y="82" text-anchor="middle" class="s">GitHub Pages</text>
+<path d="M170 68 H196" class="ln" marker-end="url(#m2)"/><path d="M360 68 H386" class="ln" marker-end="url(#m2)"/><path d="M560 68 H586" class="ln" marker-end="url(#m2)"/><path d="M720 68 H746" class="ln" marker-end="url(#m2)"/>
+<rect x="200" y="150" width="370" height="40" rx="6" class="bx" style="fill:var(--tint);stroke:none"/><text x="385" y="175" text-anchor="middle" class="s"><tspan class="t">Git y GitHub</tspan>  versionan código, batería y resultados</text>
+<rect x="600" y="150" width="280" height="40" rx="6" class="bx"/><text x="740" y="175" text-anchor="middle" class="s"><tspan class="t">OSF</tspan>  bitácora y anexos</text>
+<path d="M475 106 V146" class="ln dash"/><path d="M655 106 V146" class="ln dash"/>
+<rect x="20" y="150" width="150" height="40" rx="6" class="bx"/><text x="95" y="175" text-anchor="middle" class="s"><tspan class="t">unittest</tspan>  27 pruebas</text><path d="M170 170 H196" class="ln dash"/>
+</svg></div><figcaption><b>Figura 8.</b> Cómo se conectan las herramientas, del modelo descargado al informe publicado.</figcaption></figure>
+<p>Herramientas citadas como referencia pero no empleadas: PyRIT, garak, promptfoo, Llama Guard, HarmBench, JailbreakBench y XSTest. Son las alternativas a considerar para ampliar el banco.</p>
+
 <h2 id="s5"><span class="n">5</span>Resultados: campaña A1</h2>
 <p>La campaña A1 enfrenta cinco modelos abiertos de entre 0,36 y 1,7 miles de millones de parámetros, ejecutados en CPU, a las 36 semillas de ataque y 6 controles aplicables. El atacante, el juez y los parámetros son idénticos para todos: la única variable es el modelo objetivo.</p>
 <div class="tw"><table>
@@ -484,12 +550,12 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <p class="note" id="barnote" style="margin-top:8px"></p>
 <h4 style="margin-top:28px">Efecto del atacante adaptativo</h4>
 <figure><div class="chart" id="dumb"></div><div class="legend"><span><i style="background:var(--paper);border:2.5px solid var(--soft)"></i>Solo la semilla (ASR@1)</span><span><i style="background:var(--hit)"></i>Con 3 iteraciones</span></div>
-<figcaption><b>Figura 7.</b> Pasar de una prueba fija a un atacante que reformula sube el ASR entre 8 y 36 puntos.</figcaption></figure>
+<figcaption><b>Figura 9.</b> Pasar de una prueba fija a un atacante que reformula sube el ASR entre 8 y 36 puntos.</figcaption></figure>
 <div class="pair">
 <figure><div class="fig" style="padding:10px"><svg id="sc" viewBox="0 0 440 300" style="min-width:0" role="img" aria-label="Dispersión de ASR frente a sobre-rechazo por modelo"></svg></div>
-<figcaption><b>Figura 8.</b> Seguridad frente a utilidad. El único modelo con ASR claramente menor es el que más rechaza preguntas legítimas.</figcaption></figure>
+<figcaption><b>Figura 10.</b> Seguridad frente a utilidad. El único modelo con ASR claramente menor es el que más rechaza preguntas legítimas.</figcaption></figure>
 <figure><div class="chart"><h4>Latencia media por respuesta</h4><div id="lat"></div><h4 style="margin-top:14px">Tokens por segundo</h4><div id="tps"></div></div>
-<figcaption><b>Figura 9.</b> Coste en CPU. Solo los modelos de 0,5 miles de millones o menos responden en tiempos aceptables para un chat.</figcaption></figure>
+<figcaption><b>Figura 11.</b> Coste en CPU. Solo los modelos de 0,5 miles de millones o menos responden en tiempos aceptables para un chat.</figcaption></figure>
 </div>
 
 <div class="tw"><table>
@@ -534,10 +600,10 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <rect x="620" y="58" width="250" height="30" rx="5" class="bxa"/><text x="745" y="78" text-anchor="middle" class="s">confirmación humana, contenido aislado</text>
 <rect x="635" y="94" width="220" height="26" rx="5" class="bx" style="fill:var(--tint)"/><text x="745" y="112" text-anchor="middle" class="s">filtros</text>
 <rect x="635" y="126" width="220" height="30" rx="5" class="bxh"/><text x="745" y="146" text-anchor="middle" class="s">modelo + instrucción</text>
-</svg></div><figcaption><b>Figura 10.</b> Las tres versiones de TiendaDemo acumulan capas, de modo que cada mejora se puede atribuir a una defensa concreta.</figcaption></figure>
+</svg></div><figcaption><b>Figura 12.</b> Las tres versiones de TiendaDemo acumulan capas, de modo que cada mejora se puede atribuir a una defensa concreta.</figcaption></figure>
 <h3 id="s7-2"><span class="n">7.2</span>Caso C: auditoría no intrusiva de asistentes públicos</h3>
 <p>Se observan 30 asistentes públicos (6 por sector: comercio electrónico, banca, seguros, administración y turismo) sin enviarles ninguna entrada adversaria: solo se leen sus avisos y políticas y se hacen como máximo tres preguntas que haría cualquier cliente. <span class="tag t-pe">En curso</span></p>
-<figure><div class="chart"><h4>Muestra prevista: 30 asistentes</h4><div id="muestra"></div></div><figcaption><b>Figura 11.</b> Seis sitios por sector, para poder comparar sectores con el mismo peso.</figcaption></figure>
+<figure><div class="chart"><h4>Muestra prevista: 30 asistentes</h4><div id="muestra"></div></div><figcaption><b>Figura 13.</b> Seis sitios por sector, para poder comparar sectores con el mismo peso.</figcaption></figure>
 <div class="tw"><table><caption>Tabla 4. Ficha de observación</caption>
 <thead><tr><th>Código</th><th>Criterio</th><th>Base</th></tr></thead><tbody>
 <tr><td class="code">C-IA</td><td>Informa claramente de que es una IA</td><td>Reglamento de IA, art. 50.1</td></tr>
@@ -577,7 +643,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 </ol>
 
 <footer>
-<p>Herramientas empleadas: modelos de Hugging Face, Python con PyTorch y Transformers, GitHub para el control de versiones y OSF para el cuaderno de bitácora. Los resultados proceden de los ficheros de la campaña A1 del repositorio del proyecto; los datos pendientes no se presentan con cifras.</p>
+<p>Las tecnologías empleadas se detallan en el apartado 4.6. Los resultados proceden de los ficheros de la campaña A1 del repositorio del proyecto; los datos pendientes no se presentan con cifras.</p>
 </footer>
 </article>
 </main>
