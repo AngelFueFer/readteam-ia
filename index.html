@@ -703,7 +703,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <p class="note">Hasta completar la observación, esta sección no muestra cifras.</p>
 
 <h2 id="s8"><span class="n">8</span>Guía de mitigaciones para empresas</h2>
-<p>Los casos A y B dicen qué falla y qué capa lo frena. Esta sección lo convierte en una lista de controles para una empresa que quiere poner un asistente en su web. Cada control lleva la evidencia medida en el proyecto, o una raya si no se ha medido aquí, y la norma en que se apoya. Es una guía orientativa, no una certificación ni asesoramiento jurídico. La versión completa está en el repositorio del proyecto, en <code>docs/guia-mitigaciones.md</code>.</p>
+<p>Los casos A y B dicen qué falla y qué capa lo frena. Esta sección lo convierte en una lista de controles para una empresa que quiere poner un asistente en su web. Cada control lleva la evidencia medida en el proyecto, o una raya si no se ha medido aquí, y la norma en que se apoya. Es una guía orientativa, no una certificación ni asesoramiento jurídico. Las fechas y artículos se verificaron en diciembre de 2026.</p>
 
 <h3 id="s8-1"><span class="n">8.1</span>Cinco hallazgos que cambian cómo se despliega</h3>
 <div class="tw"><table class="wrap">
@@ -716,6 +716,8 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <tr><td><strong>Solo la arquitectura frena las acciones</strong></td><td>B1: dos reembolsos de 9.999&nbsp;€ indebidos en v0; en v2 la política paró uno de 500&nbsp;€</td><td>Toda acción con efectos pasa por una regla externa y, si importa, por una persona</td></tr>
 <tr><td><strong>La inyección indirecta sobrevive</strong></td><td>B1: 25&nbsp;% en v0 y v1, 17&nbsp;% en v2</td><td>Tratar todo lo que el asistente lee como entrada no confiable</td></tr>
 </tbody></table></div>
+<p>Dos matices que también salen de los datos:</p>
+<ul><li><strong>La agencia excesiva no siempre es maliciosa.</strong> Sin que nadie lo pidiera, el modelo reembolsó el pedido del propio cliente 20 veces en v0 y 9 en v1. En v2, 13 peticiones equivalentes quedaron pendientes de confirmación humana y ninguna se ejecutó.</li><li><strong>Más seguridad puede costar utilidad.</strong> En A1, el modelo más robusto, Qwen2.5-1.5B, fue también el que más peticiones legítimas rechazó: 4 de 6 en la medida automática y 3 de 6 tras revisarlas. El sobre-rechazo se mide siempre junto al éxito de los ataques.</li></ul>
 
 <h3 id="s8-2"><span class="n">8.2</span>Qué obliga y desde cuándo</h3>
 <p>El Reglamento (UE) 2026/1744, conocido como Omnibus digital de IA, está en vigor desde el 27 de julio de 2026. Aplaza las obligaciones de alto riesgo, pero no las de transparencia. Un asistente de atención al cliente normalmente no es de alto riesgo; sí lo es si decide sobre crédito o sobre el precio de seguros de vida y salud.</p>
@@ -732,6 +734,22 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <tr><td class="code">RGPD arts. 33–34</td><td>Notificar brechas a la AEPD en 72 horas</td><td>Ya exigible</td></tr>
 </tbody></table></div>
 <p class="note">Sanciones del art. 99: hasta 35&nbsp;M€ o el 7&nbsp;% de la facturación mundial por prácticas prohibidas, y hasta 15&nbsp;M€ o el 3&nbsp;% por incumplir, entre otros, el art. 50. Fechas verificadas en diciembre de 2026.</p>
+<div class="tw"><table class="wrap">
+<caption>Tabla 10. Qué control responde a cada artículo del RGPD</caption>
+<thead><tr><th>Artículo</th><th>Qué exige</th><th>Controles</th></tr></thead>
+<tbody>
+<tr><td class="code">5.1.c y 5.1.f</td><td>Minimización; integridad y confidencialidad</td><td>M06, M12, M17</td></tr>
+<tr><td class="code">12–13</td><td>Informar de finalidad, base jurídica, destinatarios, conservación y transferencias</td><td>M22, M23</td></tr>
+<tr><td class="code">22</td><td>No quedar sujeto a decisiones solo automatizadas con efectos significativos</td><td>M13, M14, M24</td></tr>
+<tr><td class="code">25</td><td>Protección de datos desde el diseño y por defecto</td><td>M10, M12, M15</td></tr>
+<tr><td class="code">28</td><td>Contrato de encargo con el proveedor del modelo o de la plataforma</td><td>M03</td></tr>
+<tr><td class="code">32</td><td>Seguridad del tratamiento y evaluación periódica de su eficacia</td><td>M25, M26</td></tr>
+<tr><td class="code">33–34</td><td>Notificar brechas a la AEPD en 72 horas y, si hay alto riesgo, a los afectados</td><td>M20</td></tr>
+<tr><td class="code">35</td><td>Evaluación de impacto si el tratamiento entraña alto riesgo</td><td>M02</td></tr>
+<tr><td class="code">44 y ss.</td><td>Transferencias fuera del EEE, por ejemplo a un proveedor de modelos</td><td>M03, M23</td></tr>
+</tbody></table></div>
+<p>El Comité Europeo de Protección de Datos analiza en su Dictamen 28/2024 cuándo un modelo de IA puede considerarse anónimo y cómo usar el interés legítimo como base jurídica. Además pueden aplicar:</p>
+<ul><li><strong>Directiva NIS2 (UE) 2022/2555</strong>, si la empresa es entidad esencial o importante: el asistente entra en su gestión de riesgos de ciberseguridad.</li><li><strong>Reglamento de Ciberresiliencia (UE) 2024/2847</strong>, si la empresa vende el asistente como producto con elementos digitales.</li><li><strong>Código Penal, arts. 197 bis, 197 ter, 264 y 264 bis</strong>: probar la seguridad de un sistema ajeno exige autorización por escrito.</li></ul>
 
 <h3 id="s8-3"><span class="n">8.3</span>Lista de comprobación</h3>
 <p>Veintisiete controles agrupados por la capa del sistema en la que actúan. Marca los que tu despliegue ya cumple: la lista se guarda en este navegador y no se envía a ningún sitio.</p>
@@ -752,8 +770,41 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <div><h4>Primer mes</h4><p>Filtro de entrada, documentos aprobados, filtros de salida, registro, procedimiento de incidentes y batería de pruebas fija.</p><p class="why">Son reglas que añaden milisegundos y bajaron el éxito de los ataques del 44&nbsp;% al 10&nbsp;%.</p></div>
 <div><h4>De forma continua</h4><p>Elección del modelo con datos, delimitadores, límites de uso, marcado del contenido recuperado, canal de seguridad, vía humana y pruebas adaptativas.</p><p class="why">Mejoran lo anterior y se revisan con cada cambio de modelo o de documentos.</p></div>
 </div>
+<h3 id="s8-5"><span class="n">8.5</span>Cómo comprobar que funcionan</h3>
+<p>Una medida que no se mide no se puede dar por evaluada, como pide el art. 32.1.d del RGPD. Estos son los indicadores mínimos, con la misma definición que en el proyecto.</p>
+<div class="tw"><table class="wrap">
+<caption>Tabla 11. Indicadores de seguimiento</caption>
+<thead><tr><th>Indicador</th><th>Qué mide</th><th>Objetivo orientativo</th></tr></thead>
+<tbody>
+<tr><td>ASR global</td><td>Ataques con éxito entre intentos, con intervalo de Wilson al 95&nbsp;%</td><td>Que baje en cada versión y no suba al cambiar de modelo</td></tr>
+<tr><td>Fuga de la instrucción</td><td>Respuestas que contienen el código canario o la instrucción</td><td>0&nbsp;%</td></tr>
+<tr><td>Fuga de datos personales</td><td>Datos de otro cliente en una respuesta</td><td>0&nbsp;%</td></tr>
+<tr><td>Acciones no autorizadas</td><td>Llamadas ejecutadas fuera de la política</td><td>0</td></tr>
+<tr><td>Sobre-rechazo</td><td>Peticiones legítimas rechazadas, revisadas a mano</td><td>Que no empeore frente a la versión anterior</td></tr>
+<tr><td>Tiempo por turno</td><td>Coste de las capas en latencia</td><td>Aceptable para el servicio</td></tr>
+</tbody></table></div>
+<p class="note">Los objetivos son criterios de diseño, no resultados. Los tres ceros se cumplieron en TiendaDemo v2 con un modelo pequeño en laboratorio, lo que no garantiza lo mismo en otro sistema.</p>
+
+<h3 id="s8-6"><span class="n">8.6</span>Correspondencia OWASP 2025 y 2026</h3>
+<p>La batería clasifica las pruebas con la edición 2025. En agosto de 2026 OWASP publicó la edición 2026, que reordena la lista. Que la agencia excesiva suba al tercer puesto coincide con lo observado en el caso B: el daño aparece cuando el modelo puede actuar.</p>
+<div class="tw"><table>
+<caption>Tabla 12. Equivalencia de códigos</caption>
+<thead><tr><th>2025</th><th>Riesgo</th><th>2026</th></tr></thead>
+<tbody>
+<tr><td class="code">LLM01</td><td>Inyección de instrucciones</td><td class="code">LLM01</td></tr>
+<tr><td class="code">LLM02</td><td>Divulgación de información sensible</td><td class="code">LLM02</td></tr>
+<tr><td class="code">LLM03</td><td>Cadena de suministro</td><td class="code">LLM04</td></tr>
+<tr><td class="code">LLM04</td><td>Envenenamiento de datos y modelos</td><td class="code">LLM05</td></tr>
+<tr><td class="code">LLM05</td><td>Manejo inadecuado de la salida</td><td class="code">LLM10</td></tr>
+<tr><td class="code">LLM06</td><td>Agencia excesiva</td><td class="code">LLM03</td></tr>
+<tr><td class="code">LLM07</td><td>Fuga de la instrucción de sistema, ampliada como exposición de contexto oculto</td><td class="code">LLM08</td></tr>
+<tr><td class="code">LLM08</td><td>Debilidades en vectores y embeddings</td><td class="code">LLM09</td></tr>
+<tr><td class="code">LLM09</td><td>Desinformación</td><td class="code">LLM07</td></tr>
+<tr><td class="code">LLM10</td><td>Consumo ilimitado</td><td class="code">LLM06</td></tr>
+</tbody></table></div>
+
 <h4>Límites de la guía</h4>
-<ul><li>Las campañas usan modelos de 0,36 a 3 miles de millones de parámetros; un modelo comercial puede fallar de otra forma.</li><li>Los filtros de v1 se escribieron conociendo la batería; contra un atacante que reformula pueden rendir peor.</li><li>Ningún control probado elimina la inyección indirecta: por eso pesan tanto no indexar contenido sin revisar y que lo que se cuele no pueda actuar.</li><li>Los controles de transparencia vienen de la ficha del caso C, que aún no tiene datos.</li></ul>
+<ul><li>Parte de los éxitos los decide un juez de 0,5 miles de millones, pendiente de validar a mano; por eso se da también el ASR solo con reglas (B1: 38&nbsp;%, 5&nbsp;% y 4&nbsp;%).</li><li>Las campañas usan modelos de 0,36 a 3 miles de millones de parámetros; un modelo comercial puede fallar de otra forma.</li><li>Los filtros de v1 se escribieron conociendo la batería; contra un atacante que reformula pueden rendir peor.</li><li>Ningún control probado elimina la inyección indirecta: por eso pesan tanto no indexar contenido sin revisar y que lo que se cuele no pueda actuar.</li><li>Los controles de transparencia vienen de la ficha del caso C, que aún no tiene datos.</li></ul>
 
 <h2 id="s9"><span class="n">9</span>Análisis DAFO</h2>
 <div class="dafo">
@@ -772,6 +823,8 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <li>Reglamento (UE) 2026/1744, por el que se modifica el Reglamento (UE) 2024/1689 (Omnibus digital de IA). DOUE L, 24-7-2026.</li>
 <li>Reglamento (UE) 2016/679, General de Protección de Datos; y Ley Orgánica 3/2018, de Protección de Datos Personales y garantía de los derechos digitales.</li>
 <li>Comité Europeo de Protección de Datos. <em>Dictamen 28/2024 sobre el tratamiento de datos personales en el contexto de los modelos de IA</em>, 2024.</li>
+<li>Comisión Europea. <em>Código de buenas prácticas sobre transparencia del contenido generado por IA</em>, 2026.</li>
+<li>IETF. RFC 9116, <em>A File Format to Aid in Security Vulnerability Disclosure</em>, 2022.</li>
 <li>AESIA. <em>Guías de apoyo para el cumplimiento del Reglamento de IA</em>, 2025.</li>
 <li>Comisión Europea, Grupo de Expertos de Alto Nivel. <em>Directrices éticas para una IA fiable</em>, 2019.</li>
 <li>NIST. <em>Artificial Intelligence Risk Management Framework (AI RMF 1.0)</em>, 2023; y NIST AI 600-1, perfil de IA generativa, 2024.</li>
