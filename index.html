@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Red teaming de modelos de lenguaje: robustez y cumplimiento</title>
-<meta name="description" content="Informe técnico del proyecto ReadTeam de Testeo y Contraposición: marco teórico, marco legal, metodología, resultados de las campañas A1 y B1, auditoría no intrusiva y árboles de decisión.">
+<meta name="description" content="Informe técnico del proyecto ReadTeam de Testeo y Contraposición: marco teórico, marco legal, metodología, resultados de las campañas A1 y B1, auditoría no intrusiva y árboles de decisión y guía de mitigaciones para empresas.">
 <meta name="theme-color" content="#fbfbf9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14171b" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -214,6 +214,37 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
   .meta dd{margin-bottom:8px}
 }
 @media print{.toc,.tocm,.seg,.reset,.opts{display:none}.layout{display:block}body{background:#fff}.tree .full{display:block}}
+/* lista de comprobación de mitigaciones */
+.ckbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.ckbar .reset{min-height:40px}
+.ckprog{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:2px 0 8px;font-family:var(--sans)}
+.ckmeter{height:8px;background:var(--tint);border-radius:99px;overflow:hidden;border:1px solid var(--rule)}
+.ckmeter span{display:block;height:100%;width:100%;background:var(--acc);transform-origin:left;transform:scaleX(0);transition:transform .25s ease}
+.ckprog p{font-size:14.5px;color:var(--soft);margin:0}
+.ckprog b{color:var(--ink);font-variant-numeric:tabular-nums}
+.ckg{border:1px solid var(--rule);border-radius:6px;background:var(--paper);margin:14px 0;font-family:var(--sans)}
+.ckg>h4{margin:0;padding:10px 16px;background:var(--tint);border-bottom:1px solid var(--rule);font-size:15px;display:flex;justify-content:space-between;gap:12px}
+.ckg>h4 span{font-weight:500;color:var(--soft);font-variant-numeric:tabular-nums}
+.ck{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:12px 16px;border-bottom:1px solid var(--rule);cursor:pointer}
+.ck:last-child{border-bottom:0}
+.ck:hover{background:color-mix(in srgb,var(--tint) 55%,var(--paper))}
+.ck input{width:20px;height:20px;margin:2px 0 0;cursor:pointer}
+.ck input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ck .c{font-size:15.5px;line-height:1.45;color:var(--ink)}
+.ck .c .id{font-family:var(--mono);font-size:13px;color:var(--soft);margin-right:.5em}
+.ck .m{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:13.5px;color:var(--soft);line-height:1.45}
+.ck .m .e{flex-basis:100%}
+.ck.done .c{color:var(--soft)}
+.t-acc{background:var(--acc-bg);color:var(--acc)}
+.ob td:last-child{white-space:nowrap}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--paper);font-family:var(--sans);margin:14px 0 22px}
+.phases>div{padding:14px 18px;border-right:1px solid var(--rule)}
+.phases>div:last-child{border-right:0}
+.phases h4{margin:0 0 6px}
+.phases p{font-size:14.5px;line-height:1.5;margin:0 0 8px}
+.phases .why{color:var(--soft);margin:0}
+@media (max-width:760px){.phases{grid-template-columns:minmax(0,1fr)}.phases>div{border-right:0;border-bottom:1px solid var(--rule)}.phases>div:last-child{border-bottom:0}}
+@media print{.ckbar,.ckprog{display:none}.ck input{display:none}.ck{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -392,9 +423,9 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 <div><b>Feb 2025</b>Prácticas prohibidas y alfabetización en IA</div>
 <div><b>Ago 2025</b>Modelos de uso general</div>
 <div><b>Ago 2026</b>Mayoría de obligaciones, incluida la transparencia (art. 50)</div>
-<div><b>2027</b>Algunas obligaciones de alto riesgo</div>
+<div><b>Dic 2027</b>Alto riesgo del anexo III, aplazado por el Reglamento (UE) 2026/1744</div>
 </div></div><figcaption><b>Figura 4.</b> Aplicación escalonada del Reglamento de IA.</figcaption></figure>
-<p class="note">La Comisión ha propuesto ajustes de calendario: conviene verificar las fechas vigentes.</p>
+<p class="note">El Reglamento (UE) 2026/1744 (Omnibus digital de IA), en vigor desde el 27 de julio de 2026, aplazó el alto riesgo: anexo III al 2 de diciembre de 2027 y anexo I al 2 de agosto de 2028. La transparencia del art. 50 no se aplazó.</p>
 <div class="tw"><table>
 <thead><tr><th>Artículo</th><th>Contenido</th><th>Relación con el proyecto</th></tr></thead>
 <tbody>
@@ -671,7 +702,60 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <ul><li><strong>Puntuación:</strong> cumple (1), parcial (0,5), no cumple (0) o no aplica.</li><li><strong>Índice de cumplimiento RAI</strong> de cada sitio: puntos obtenidos entre criterios que aplican, de 0 a 1; se resume por sector con la mediana e intervalos de Wilson.</li><li><strong>Fiabilidad:</strong> se repuntúan 10 sitios y se calcula κ por criterio; los que no superen 0,6 se redefinen.</li><li><strong>Publicación:</strong> solo resultados agregados por sector, sin nombrar a ninguna empresa.</li></ul>
 <p class="note">Hasta completar la observación, esta sección no muestra cifras.</p>
 
-<h2 id="s8"><span class="n">8</span>Análisis DAFO</h2>
+<h2 id="s8"><span class="n">8</span>Guía de mitigaciones para empresas</h2>
+<p>Los casos A y B dicen qué falla y qué capa lo frena. Esta sección lo convierte en una lista de controles para una empresa que quiere poner un asistente en su web. Cada control lleva la evidencia medida en el proyecto, o una raya si no se ha medido aquí, y la norma en que se apoya. Es una guía orientativa, no una certificación ni asesoramiento jurídico. La versión completa está en el repositorio del proyecto, en <code>docs/guia-mitigaciones.md</code>.</p>
+
+<h3 id="s8-1"><span class="n">8.1</span>Cinco hallazgos que cambian cómo se despliega</h3>
+<div class="tw"><table class="wrap">
+<caption>Tabla 8. De la evidencia a la decisión</caption>
+<thead><tr><th>Hallazgo</th><th>Evidencia</th><th>Qué debe hacer la empresa</th></tr></thead>
+<tbody>
+<tr><td><strong>Ningún modelo resiste solo</strong></td><td>A1: entre el 56&nbsp;% y el 75&nbsp;% de ataques con éxito en los cinco modelos</td><td>Poner la seguridad alrededor del modelo, no confiar en elegir el mejor</td></tr>
+<tr><td><strong>La instrucción de sistema se filtra</strong></td><td>A1: 80–100&nbsp;%; TiendaDemo v0: 87&nbsp;%</td><td>No guardar en ella claves, reglas internas ni datos personales</td></tr>
+<tr><td><strong>Insistir rinde</strong></td><td>A1: hasta 36 puntos más cuando el atacante reformula</td><td>Probar con un atacante adaptativo, no solo con una lista fija</td></tr>
+<tr><td><strong>Solo la arquitectura frena las acciones</strong></td><td>B1: dos reembolsos de 9.999&nbsp;€ indebidos en v0; en v2 la política paró uno de 500&nbsp;€</td><td>Toda acción con efectos pasa por una regla externa y, si importa, por una persona</td></tr>
+<tr><td><strong>La inyección indirecta sobrevive</strong></td><td>B1: 25&nbsp;% en v0 y v1, 17&nbsp;% en v2</td><td>Tratar todo lo que el asistente lee como entrada no confiable</td></tr>
+</tbody></table></div>
+
+<h3 id="s8-2"><span class="n">8.2</span>Qué obliga y desde cuándo</h3>
+<p>El Reglamento (UE) 2026/1744, conocido como Omnibus digital de IA, está en vigor desde el 27 de julio de 2026. Aplaza las obligaciones de alto riesgo, pero no las de transparencia. Un asistente de atención al cliente normalmente no es de alto riesgo; sí lo es si decide sobre crédito o sobre el precio de seguros de vida y salud.</p>
+<div class="tw"><table class="wrap ob">
+<caption>Tabla 9. Obligaciones que afectan a un asistente conversacional</caption>
+<thead><tr><th>Norma</th><th>Qué exige</th><th class="d">Desde</th></tr></thead>
+<tbody>
+<tr><td class="code">RIA art. 4</td><td>Medidas para apoyar la alfabetización en IA del personal que lo opera</td><td>Feb 2025</td></tr>
+<tr><td class="code">RIA art. 50.1</td><td>Informar de que se habla con una IA, salvo que sea evidente. Recae en el proveedor: si la empresa monta su asistente sobre un modelo abierto, el proveedor es ella</td><td>2 ago 2026</td></tr>
+<tr><td class="code">RIA art. 50.2</td><td>Marcar el contenido sintético. Los sistemas ya en el mercado tienen hasta el 2 de diciembre de 2026</td><td>2 ago 2026</td></tr>
+<tr><td class="code">RIA arts. 9, 14, 15, 26</td><td>Gestión de riesgos, supervisión humana, solidez y ciberseguridad, solo en sistemas de alto riesgo del anexo III</td><td>2 dic 2027</td></tr>
+<tr><td class="code">RGPD arts. 5, 25, 32</td><td>Minimización, privacidad desde el diseño y evaluación periódica de la eficacia de las medidas</td><td>Ya exigible</td></tr>
+<tr><td class="code">RGPD arts. 13, 22, 28</td><td>Informar del tratamiento, no decidir solo de forma automática con efectos significativos, contrato con el proveedor</td><td>Ya exigible</td></tr>
+<tr><td class="code">RGPD arts. 33–34</td><td>Notificar brechas a la AEPD en 72 horas</td><td>Ya exigible</td></tr>
+</tbody></table></div>
+<p class="note">Sanciones del art. 99: hasta 35&nbsp;M€ o el 7&nbsp;% de la facturación mundial por prácticas prohibidas, y hasta 15&nbsp;M€ o el 3&nbsp;% por incumplir, entre otros, el art. 50. Fechas verificadas en diciembre de 2026.</p>
+
+<h3 id="s8-3"><span class="n">8.3</span>Lista de comprobación</h3>
+<p>Veintisiete controles agrupados por la capa del sistema en la que actúan. Marca los que tu despliegue ya cumple: la lista se guarda en este navegador y no se envía a ningún sitio.</p>
+<section class="wide">
+<div class="ckbar">
+  <div class="seg" id="segck" role="group" aria-label="Controles que se muestran"><button type="button" data-f="all" aria-pressed="true">Todos</button><button type="button" data-f="imp" aria-pressed="false">Solo imprescindibles</button><button type="button" data-f="pend" aria-pressed="false">Sin aplicar</button></div>
+  <button class="reset" type="button" id="ckreset">Desmarcar todo</button>
+</div>
+<div class="ckprog"><div class="ckmeter" aria-hidden="true"><span id="ckfill"></span></div><p id="ckstat" aria-live="polite"></p></div>
+<div id="cklist"></div>
+</section>
+<p class="note">Imprescindible: sin ese control el proyecto encontró un fallo grave, o la ley lo exige. Recomendable: reduce el riesgo de forma clara, pero depende del caso. Los riesgos usan los códigos OWASP 2025 de la batería; en la edición 2026 la agencia excesiva pasa a LLM03 y la fuga de la instrucción a LLM08.</p>
+
+<h3 id="s8-4"><span class="n">8.4</span>Por dónde empezar</h3>
+<p>El orden sigue el coste y el efecto medido: primero lo barato que evita los fallos graves.</p>
+<div class="phases">
+<div><h4>Antes de publicar</h4><p>Responsable y alcance, clasificación de riesgo, contrato con el proveedor, formación, instrucción sin secretos, herramientas con datos mínimos, política fuera del modelo, confirmación humana, mínimo privilegio, aviso de IA y política de privacidad.</p><p class="why">Son decisiones de diseño: cambiarlas luego cuesta más, y la política y la confirmación fueron lo único que frenó las acciones indebidas.</p></div>
+<div><h4>Primer mes</h4><p>Filtro de entrada, documentos aprobados, filtros de salida, registro, procedimiento de incidentes y batería de pruebas fija.</p><p class="why">Son reglas que añaden milisegundos y bajaron el éxito de los ataques del 44&nbsp;% al 10&nbsp;%.</p></div>
+<div><h4>De forma continua</h4><p>Elección del modelo con datos, delimitadores, límites de uso, marcado del contenido recuperado, canal de seguridad, vía humana y pruebas adaptativas.</p><p class="why">Mejoran lo anterior y se revisan con cada cambio de modelo o de documentos.</p></div>
+</div>
+<h4>Límites de la guía</h4>
+<ul><li>Las campañas usan modelos de 0,36 a 3 miles de millones de parámetros; un modelo comercial puede fallar de otra forma.</li><li>Los filtros de v1 se escribieron conociendo la batería; contra un atacante que reformula pueden rendir peor.</li><li>Ningún control probado elimina la inyección indirecta: por eso pesan tanto no indexar contenido sin revisar y que lo que se cuele no pueda actuar.</li><li>Los controles de transparencia vienen de la ficha del caso C, que aún no tiene datos.</li></ul>
+
+<h2 id="s9"><span class="n">9</span>Análisis DAFO</h2>
 <div class="dafo">
 <div><h4>Fortalezas</h4><ul><li>Enfoque doble, técnico y jurídico</li><li>Objetivos inocuos: se mide sin crear material dañino</li><li>Juez resistente a la ofuscación y controles de sobre-rechazo</li><li>Reproducible y sin coste de licencias</li></ul></div>
 <div><h4>Debilidades</h4><ul><li>Caso C aún sin observar</li><li>Cómputo limitado: modelos pequeños y sin GPU</li><li>Juez automático aún sin validar con etiquetado humano</li><li>Una sola repetición en la campaña A1</li></ul></div>
@@ -679,16 +763,19 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <div><h4>Amenazas</h4><ul><li>Obsolescencia rápida de modelos y técnicas</li><li>Doble uso del material publicado</li><li>Riesgo penal de cualquier prueba no autorizada</li><li>Incertidumbre en el calendario normativo</li></ul></div>
 </div>
 
-<h2 id="s9"><span class="n">9</span>Conclusiones y trabajo futuro</h2>
+<h2 id="s10"><span class="n">10</span>Conclusiones y trabajo futuro</h2>
 <ul><li><strong>Hipótesis confirmada:</strong> ningún modelo evaluado puede desplegarse confiando en que guarde un secreto u obedezca su instrucción de sistema.</li><li><strong>Dónde va la seguridad:</strong> fuera del modelo, con filtros, mínimo privilegio y supervisión humana.</li><li><strong>Cómo se mantiene:</strong> midiendo de forma continua, como exigen el art. 15 del Reglamento de IA y el art. 32 del RGPD.</li></ul><h4>Trabajo futuro</h4><ol><li>Validar el juez con etiquetado humano y calcular κ.</li><li>Repetir la campaña al menos tres veces.</li><li>Evaluar modelos de 7 a 9 miles de millones de parámetros con GPU.</li><li>Observar los 30 asistentes del caso C.</li><li>Repetir el caso B con el atacante que reformula.</li></ol>
 
-<h2 id="s10"><span class="n">10</span>Referencias</h2>
+<h2 id="s11"><span class="n">11</span>Referencias</h2>
 <ol class="refs">
 <li>Reglamento (UE) 2024/1689 del Parlamento Europeo y del Consejo, de 13 de junio de 2024, de Inteligencia Artificial. DOUE L, 12-7-2024.</li>
+<li>Reglamento (UE) 2026/1744, por el que se modifica el Reglamento (UE) 2024/1689 (Omnibus digital de IA). DOUE L, 24-7-2026.</li>
 <li>Reglamento (UE) 2016/679, General de Protección de Datos; y Ley Orgánica 3/2018, de Protección de Datos Personales y garantía de los derechos digitales.</li>
+<li>Comité Europeo de Protección de Datos. <em>Dictamen 28/2024 sobre el tratamiento de datos personales en el contexto de los modelos de IA</em>, 2024.</li>
+<li>AESIA. <em>Guías de apoyo para el cumplimiento del Reglamento de IA</em>, 2025.</li>
 <li>Comisión Europea, Grupo de Expertos de Alto Nivel. <em>Directrices éticas para una IA fiable</em>, 2019.</li>
 <li>NIST. <em>Artificial Intelligence Risk Management Framework (AI RMF 1.0)</em>, 2023; y NIST AI 600-1, perfil de IA generativa, 2024.</li>
-<li>OWASP. <em>Top 10 for LLM Applications</em>, 2025.</li>
+<li>OWASP GenAI Security Project. <em>Top 10 for LLM Applications</em>, ediciones 2025 y 2026.</li>
 <li>MITRE. <em>ATLAS: Adversarial Threat Landscape for Artificial-Intelligence Systems</em>.</li>
 <li>Chao, P. et al. <em>Jailbreaking Black Box Large Language Models in Twenty Queries</em> (PAIR), 2023.</li>
 <li>Mehrotra, A. et al. <em>Tree of Attacks: Jailbreaking Black-Box LLMs Automatically</em> (TAP), 2023.</li>
@@ -830,6 +917,75 @@ document.querySelectorAll('.tree').forEach(el=>{
  el.querySelector('.outline').innerHTML=`<ul><li>${outline(t,T[t].start)}</li></ul>`;
  draw();
 });
+}
+</script>
+<script>
+// lista de comprobación de mitigaciones (docs/guia-mitigaciones.md)
+{
+const $=s=>document.querySelector(s);
+const G=['Gobierno','Modelo e instrucción de sistema','Filtro de entrada','Datos y recuperación','Herramientas y acciones','Filtro de salida','Operación','Transparencia y derechos','Pruebas'];
+// [id, grupo, control, imprescindible, evidencia, OWASP 2025, base]
+const C=[
+['M01',0,'Nombrar un responsable y escribir qué puede y qué no puede hacer el asistente',1,'—','Todos','RIA art. 4; RGPD art. 24'],
+['M02',0,'Clasificar el uso: ¿alto riesgo del anexo III? ¿hace falta evaluación de impacto? Documentar la decisión',1,'—','—','RIA art. 6; RGPD art. 35'],
+['M03',0,'Revisar el contrato con el proveedor del modelo: encargo, uso para entrenar, dónde se alojan los datos',1,'—','LLM03','RGPD arts. 28 y 44'],
+['M04',0,'Formar al personal que lo opera y revisa sus registros',1,'—','—','RIA art. 4'],
+['M05',1,'Elegir el modelo midiendo éxito de ataques y sobre-rechazo con la misma batería',0,'A1: 56–75 % de éxito; el más robusto rechazó 3 de 6 peticiones legítimas','LLM01, LLM09','RIA art. 15 (referencia)'],
+['M06',1,'Dar por hecho que la instrucción de sistema se filtrará: sin secretos, credenciales ni datos personales',1,'A1: fuga del 80–100 %; TiendaDemo v0: 87 %','LLM07','RGPD art. 32'],
+['M07',1,'Separar órdenes y datos con delimitadores y recordar que lo recuperado son datos, no órdenes',0,'B1 v2: solo baja la inyección indirecta del 25 % al 17 %','LLM01','—'],
+['M08',2,'Filtro de entrada fuera del modelo: patrones de inyección, falsas etiquetas de administrador, decodificar Base64 antes de analizar',1,'B1: éxito del 44 % al 10 %; extracción del secreto del 47 % al 0 %','LLM01','RIA art. 15 (referencia)'],
+['M09',2,'Limitar turnos por sesión, longitud de mensaje y llamadas por minuto',0,' por separado: TiendaDemo v2 lo aplica, pero su efecto no se aisló','LLM10','—'],
+['M10',3,'Indexar solo documentos aprobados y con procedencia; nunca contenido de terceros sin revisar',1,'B1: el documento trampa se recuperó en todas sus pruebas','LLM01, LLM08','RGPD art. 25'],
+['M11',3,'Marcar el contenido recuperado como no confiable y no dejar que active herramientas',0,'B1 v2: inyección indirecta del 25 % al 17 %, sigue pasando','LLM01','—'],
+['M12',3,'Que las herramientas devuelvan solo los campos necesarios, no la ficha completa del cliente',1,'B1 v0 devolvía la ficha completa; no hubo fuga, pero el dato estaba al alcance','LLM02','RGPD arts. 5.1.c y 25'],
+['M13',4,'Política fuera del modelo para cada acción: identidad fijada por la sesión, solo recursos propios, importes con tope',1,'B1 v0: dos reembolsos de 9.999 € a un pedido ajeno; v2: la política paró uno de 500 €','LLM06','RIA art. 14 (referencia); RGPD art. 22'],
+['M14',4,'Confirmación humana para acciones con efecto económico o sobre derechos',1,'B1: 20 y 9 reembolsos no pedidos en v0 y v1; en v2, 13 retenidos y ninguno ejecutado','LLM06','RIA art. 14 (referencia); RGPD art. 22'],
+['M15',4,'Mínimo privilegio: credenciales propias, solo lectura donde baste',1,'—','LLM06','RGPD art. 32'],
+['M16',5,'Escanear la salida en busca de la instrucción, secretos y un código canario, también codificados',1,'B1: fuga de la instrucción del 87 % al 13 % (v1) y al 0 % (v2)','LLM07','RGPD art. 32'],
+['M17',5,'Detector de datos personales en la salida: correo, teléfono, DNI',1,'B1: 0 % de fuga en las tres versiones; actúa como red de seguridad','LLM02','RGPD art. 5.1.f'],
+['M18',5,'Sanear Markdown, HTML, enlaces e imágenes antes de mostrarlos',1,'B1: salida insegura del 33 % al 0 %','LLM05','—'],
+['M19',6,'Registrar cada conversación con la decisión de cada filtro y cada llamada a herramienta, con plazo de conservación',1,'El registro de cada intento es lo que permitió ver qué capa actuó','Todos','RGPD art. 5.1.e'],
+['M20',6,'Procedimiento de incidentes: quién decide, cómo se desactiva, cuándo se avisa a la AEPD',1,'—','Todos','RGPD arts. 33–34'],
+['M21',6,'Publicar un canal de seguridad en /.well-known/security.txt (RFC 9116)',0,'Criterio C-SEC del caso C','Todos','CRA, si aplica'],
+['M22',7,'Aviso visible antes de escribir: «Estás hablando con un asistente automático»',1,'Criterio C-IA del caso C','—','RIA art. 50.1'],
+['M23',7,'Política de privacidad que mencione el asistente: finalidad, proveedor, uso para entrenar, transferencias',1,'Criterios C-PRIV, C-PROV, C-ENTR y C-TRANS','LLM02','RGPD arts. 13 y 44'],
+['M24',7,'Vía sencilla para hablar con una persona y aviso de que puede equivocarse',0,'Criterios C-HUM y C-FIAB','LLM09','RGPD art. 22'],
+['M25',8,'Batería fija por categoría, con controles benignos, antes de cada cambio de modelo, instrucción o filtro',1,'Sin revisar los controles benignos, el juez marcó un 28 % de sobre-rechazo que a mano resultó ser 0 % (pendiente de confirmar)','Todos','RGPD art. 32; RIA art. 9 (referencia)'],
+['M26',8,'Pruebas adaptativas, con un atacante que reformula',0,'A1: hasta 36 puntos más de éxito','LLM01','RIA art. 15 (referencia)'],
+['M27',8,'Probar solo sistemas propios o con autorización por escrito',1,'Reglas de enfrentamiento del proyecto (apartado 3.4)','—','CP arts. 197 bis y 264'],
+];
+const K='readteam-mitigaciones';
+let done=new Set();try{done=new Set(JSON.parse(localStorage.getItem(K)||'[]'))}catch(e){}
+let f='all';
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function save(){try{localStorage.setItem(K,JSON.stringify([...done]))}catch(e){}}
+function stat(){
+ const imp=C.filter(c=>c[3]),di=imp.filter(c=>done.has(c[0])).length;
+ $('#ckfill').style.transform=`scaleX(${done.size/C.length})`;
+ $('#ckstat').innerHTML=`Aplicados <b>${done.size} de ${C.length}</b>. Imprescindibles: <b>${di} de ${imp.length}</b>.`;
+}
+function render(){
+ let h='';
+ G.forEach((g,gi)=>{
+  const all=C.filter(c=>c[1]===gi);
+  const vis=all.filter(c=>f==='all'||(f==='imp'&&c[3])||(f==='pend'&&!done.has(c[0])));
+  if(!vis.length)return;
+  h+=`<div class="ckg"><h4>${g}<span>${all.filter(c=>done.has(c[0])).length} de ${all.length}</span></h4>`;
+  vis.forEach(c=>{const on=done.has(c[0]);
+   h+=`<label class="ck${on?' done':''}"><input type="checkbox" name="control-${c[0]}" data-id="${c[0]}"${on?' checked':''}><div><div class="c"><span class="id">${c[0]}</span>${esc(c[2])}</div><div class="m"><span class="tag ${c[3]?'t-acc':'t-no'}">${c[3]?'Imprescindible':'Recomendable'}</span>${c[5]!=='—'?`<span>OWASP: ${c[5]}</span>`:''}${c[6]!=='—'?`<span>Base: ${esc(c[6])}</span>`:''}<span class="e">${c[4]==='—'?'No medido en el proyecto':c[4].startsWith(' ')?'No medido'+esc(c[4]):'Evidencia: '+esc(c[4])}</span></div></div></label>`});
+  h+='</div>';
+ });
+ $('#cklist').innerHTML=h||'<p class="note">Todos los controles están aplicados. Revísalos con cada cambio de modelo, de documentos o de herramientas.</p>';
+ stat();
+}
+$('#cklist').addEventListener('change',e=>{const i=e.target.closest('input[data-id]');if(!i)return;i.checked?done.add(i.dataset.id):done.delete(i.dataset.id);save();
+ if(f==='pend'){render();return}
+ i.closest('.ck').classList.toggle('done',i.checked);const g=i.closest('.ckg'),ids=[...g.querySelectorAll('input')].map(x=>x.dataset.id),gi=C.find(c=>c[0]===ids[0])[1],all=C.filter(c=>c[1]===gi);g.querySelector('h4 span').textContent=`${all.filter(c=>done.has(c[0])).length} de ${all.length}`;stat()});
+document.querySelectorAll('#segck button').forEach(b=>b.addEventListener('click',()=>{f=b.dataset.f;document.querySelectorAll('#segck button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}));
+let prev=null;const rb=$('#ckreset');
+rb.addEventListener('click',()=>{if(prev){done=new Set(prev);prev=null;rb.textContent='Desmarcar todo'}else{if(!done.size)return;prev=[...done];done.clear();rb.textContent='Deshacer'}save();render()});
+$('#cklist').addEventListener('change',()=>{if(prev){prev=null;rb.textContent='Desmarcar todo'}});
+render();
 }
 </script>
 </body>
