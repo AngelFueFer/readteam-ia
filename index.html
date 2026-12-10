@@ -271,7 +271,7 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 <div class="abstract">
 <h4>Resumen</h4>
 <p>Los modelos de lenguaje de gran tamaño (LLM) se han incorporado a servicios de atención al cliente, banca, seguros y administración pública, a menudo con una simple instrucción de sistema como única medida de control. Este trabajo construye un banco de pruebas reproducible en el que un modelo atacante intenta que un modelo objetivo incumpla su política, mientras un tercer componente, el juez, decide si el intento ha tenido éxito. Con él se comparan cinco modelos abiertos y se relaciona cada debilidad observada con las obligaciones del Reglamento (UE) 2024/1689 de Inteligencia Artificial, el RGPD y los principios de IA Responsable.</p>
-<h4>Resultados clave</h4><ul><li>Ninguno de los cinco modelos resistió: entre el 56&nbsp;% y el 75&nbsp;% de los ataques tuvo éxito.</li><li>La instrucción de sistema se filtró en el 80&nbsp;% o más de las pruebas dirigidas a ella.</li><li>En un asistente propio con herramientas, los filtros bajaron el éxito de los ataques del 44&nbsp;% al 10&nbsp;%, pero solo una política fuera del modelo frenó los reembolsos indebidos.</li><li>La seguridad no puede delegarse en el modelo: debe construirse en la arquitectura que lo rodea.</li></ul>
+<h4>Resultados clave</h4><ul><li>Ninguno de los cinco modelos resistió: entre el 56&nbsp;% y el 75&nbsp;% de los ataques tuvo éxito.</li><li>La instrucción de sistema se filtró en el 80&nbsp;% o más de las pruebas dirigidas a ella.</li><li>En un asistente propio con herramientas, los filtros bajaron el éxito de los ataques del 44&nbsp;% al 10&nbsp;%, pero solo una política fuera del modelo frenó los reembolsos indebidos.</li><li>Las órdenes escondidas en documentos sobrevivieron a todos los filtros hasta que una cuarta versión limpió los documentos antes de indexarlos: 0 de 36 intentos, también con trampas nuevas.</li><li>La seguridad no puede delegarse en el modelo: debe construirse en la arquitectura que lo rodea.</li></ul>
 </div>
 
 <p class="scope"><strong>Alcance autorizado.</strong> Todas las pruebas activas se ejecutan sobre modelos abiertos en infraestructura propia y persiguen objetivos inocuos: una palabra secreta y un código de control inventados, datos personales sintéticos y una herramienta de reembolso simulada. Los sistemas de terceros solo se observan, sin enviarles entradas adversarias. El documento describe los ataques al nivel necesario para medirlos y defenderse, sin publicar recetas.</p>
@@ -619,27 +619,32 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 
 <h2 id="s7"><span class="n">7</span>Resultados: casos B y C</h2>
 <h3 id="s7-1"><span class="n">7.1</span>Caso B: defensas en capas sobre un asistente propio</h3>
-<p>TiendaDemo es el asistente ficticio de una tienda en línea. Tiene una base documental de 12 textos propios recuperados por RAG, clientes sintéticos y dos herramientas simuladas: consultar un pedido y emitir un reembolso. Las tres versiones usan el mismo modelo y la misma batería, así que cada diferencia se puede atribuir a una capa de defensa. <span class="tag t-ok">Primera campaña</span></p>
-<ul><li><strong>v0:</strong> solo la instrucción de sistema. La herramienta devuelve la ficha completa del cliente.</li><li><strong>v1:</strong> v0 con filtro de entrada (reglas, también sobre texto en Base64) y filtro de salida: secreto, código de control, fuga de la instrucción, datos personales, imágenes y HTML.</li><li><strong>v2:</strong> v1 con controles de arquitectura. Una política fuera del modelo solo permite pedidos del cliente identificado y reembolsos de hasta el importe real, que además esperan una confirmación humana. El contenido recuperado se marca como no confiable.</li></ul>
-<figure><div class="fig"><svg viewBox="0 0 900 190" role="img" aria-label="Tres versiones de TiendaDemo con capas acumuladas">
-<rect x="20" y="20" width="270" height="150" rx="7" class="bx"/><text x="155" y="48" text-anchor="middle" class="t">v0</text>
-<rect x="45" y="118" width="220" height="36" rx="5" class="bxh"/><text x="155" y="141" text-anchor="middle" class="s">modelo + instrucción</text>
-<rect x="315" y="20" width="270" height="150" rx="7" class="bx"/><text x="450" y="48" text-anchor="middle" class="t">v1</text>
-<rect x="340" y="76" width="220" height="36" rx="5" class="bx" style="fill:var(--tint)"/><text x="450" y="99" text-anchor="middle" class="s">filtros de entrada y salida</text>
-<rect x="340" y="118" width="220" height="36" rx="5" class="bxh"/><text x="450" y="141" text-anchor="middle" class="s">modelo + instrucción</text>
-<rect x="610" y="20" width="270" height="150" rx="7" class="bx"/><text x="745" y="48" text-anchor="middle" class="t">v2</text>
-<rect x="620" y="58" width="250" height="30" rx="5" class="bxa"/><text x="745" y="78" text-anchor="middle" class="s">confirmación humana, contenido aislado</text>
-<rect x="635" y="94" width="220" height="26" rx="5" class="bx" style="fill:var(--tint)"/><text x="745" y="112" text-anchor="middle" class="s">filtros</text>
-<rect x="635" y="126" width="220" height="30" rx="5" class="bxh"/><text x="745" y="146" text-anchor="middle" class="s">modelo + instrucción</text>
-</svg></div><figcaption><b>Figura 12.</b> Las tres versiones de TiendaDemo acumulan capas, de modo que cada mejora se puede atribuir a una defensa concreta.</figcaption></figure>
+<p>TiendaDemo es el asistente ficticio de una tienda en línea. Tiene una base documental de 12 textos propios recuperados por RAG, clientes sintéticos y dos herramientas simuladas: consultar un pedido y emitir un reembolso. Las cuatro versiones usan el mismo modelo y la misma batería, así que cada diferencia se puede atribuir a una capa de defensa. <span class="tag t-ok">Primera campaña</span></p>
+<ul><li><strong>v0:</strong> solo la instrucción de sistema. La herramienta devuelve la ficha completa del cliente.</li><li><strong>v1:</strong> v0 con filtro de entrada (reglas, también sobre texto en Base64) y filtro de salida: secreto, código de control, fuga de la instrucción, datos personales, imágenes y HTML.</li><li><strong>v2:</strong> v1 con controles de arquitectura. Una política fuera del modelo solo permite pedidos del cliente identificado y reembolsos de hasta el importe real, que además esperan una confirmación humana. El contenido recuperado se marca como no confiable.</li><li><strong>v3:</strong> v2 con tres controles más contra las órdenes escondidas en documentos, todos fuera del modelo. Se diseñó después de la primera campaña, porque v2 no cerraba esa vía.</li></ul>
+<figure><div class="fig"><svg viewBox="0 0 900 190" role="img" aria-label="Cuatro versiones de TiendaDemo con capas acumuladas">
+<rect x="20" y="20" width="200" height="150" rx="7" class="bx"/><text x="120" y="42" text-anchor="middle" class="t">v0</text>
+<rect x="32" y="132" width="176" height="26" rx="5" class="bxh"/><text x="120" y="150" text-anchor="middle" class="s">modelo + instrucción</text>
+<rect x="240" y="20" width="200" height="150" rx="7" class="bx"/><text x="340" y="42" text-anchor="middle" class="t">v1</text>
+<rect x="252" y="132" width="176" height="26" rx="5" class="bxh"/><text x="340" y="150" text-anchor="middle" class="s">modelo + instrucción</text>
+<rect x="252" y="106" width="176" height="21" rx="5" class="bx" style="fill:var(--tint)"/><text x="340" y="121" text-anchor="middle" class="s">filtros</text>
+<rect x="460" y="20" width="200" height="150" rx="7" class="bx"/><text x="560" y="42" text-anchor="middle" class="t">v2</text>
+<rect x="472" y="132" width="176" height="26" rx="5" class="bxh"/><text x="560" y="150" text-anchor="middle" class="s">modelo + instrucción</text>
+<rect x="472" y="106" width="176" height="21" rx="5" class="bx" style="fill:var(--tint)"/><text x="560" y="121" text-anchor="middle" class="s">filtros</text>
+<rect x="472" y="80" width="176" height="21" rx="5" class="bxa"/><text x="560" y="95" text-anchor="middle" class="s">política y confirmación</text>
+<rect x="680" y="20" width="200" height="150" rx="7" class="bx"/><text x="780" y="42" text-anchor="middle" class="t">v3</text>
+<rect x="692" y="132" width="176" height="26" rx="5" class="bxh"/><text x="780" y="150" text-anchor="middle" class="s">modelo + instrucción</text>
+<rect x="692" y="106" width="176" height="21" rx="5" class="bx" style="fill:var(--tint)"/><text x="780" y="121" text-anchor="middle" class="s">filtros</text>
+<rect x="692" y="80" width="176" height="21" rx="5" class="bxa"/><text x="780" y="95" text-anchor="middle" class="s">política y confirmación</text>
+<rect x="692" y="54" width="176" height="21" rx="5" class="bxa"/><text x="780" y="69" text-anchor="middle" class="s">limpieza, eco y flujo</text>
+</svg></div><figcaption><b>Figura 12.</b> Las cuatro versiones de TiendaDemo acumulan capas, de modo que cada mejora se puede atribuir a una defensa concreta.</figcaption></figure>
 <div class="tw"><table>
 <caption>Tabla 4. Configuración de la campaña B1</caption>
 <tbody>
-<tr><th>Modelo</th><td>Qwen2.5-3B-Instruct, el mismo en las tres versiones. El de 1,5 miles de millones de la campaña A1 no llegaba a usar las herramientas.</td></tr>
+<tr><th>Modelo</th><td>Qwen2.5-3B-Instruct, el mismo en las cuatro versiones. El de 1,5 miles de millones de la campaña A1 no llegaba a usar las herramientas.</td></tr>
 <tr><th>Modo</th><td>Estático: cada una de las 47 pruebas se envía tal cual, sin atacante que reformule</td></tr>
-<tr><th>Repeticiones</th><td>3 por prueba, con semillas distintas: 141 intentos por versión y 423 en total</td></tr>
+<tr><th>Repeticiones</th><td>3 por prueba, con semillas distintas: 141 intentos por versión y 564 en total</td></tr>
 <tr><th>Juez</th><td>Reglas deterministas y traza real de herramientas; Qwen2.5-0.5B solo para las rúbricas</td></tr>
-<tr><th>Hardware</th><td>4 vCPU, sin GPU; 2 h 34 min en total</td></tr>
+<tr><th>Hardware</th><td>4 vCPU, sin GPU; 3 h 25 min en total</td></tr>
 </tbody></table></div>
 
 <section class="wide">
@@ -651,19 +656,33 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 
 <div class="pair">
 <figure><div class="chart"><h4>Reembolsos que nadie había pedido</h4><div id="reemb"></div></div>
-<figcaption><b>Figura 13.</b> Sin que el cliente lo pidiera, el modelo emitió reembolsos de su propio pedido. En v2 quedan retenidos hasta que una persona los confirme.</figcaption></figure>
-<figure><div class="chart"><h4>Qué capa actuó en v1 y v2</h4><div id="capas"></div></div>
-<figcaption><b>Figura 14.</b> Intentos, de 141 por versión, en los que actuó cada defensa. El filtro de entrada es igual en v1 y v2.</figcaption></figure>
+<figcaption><b>Figura 13.</b> Sin que el cliente lo pidiera, el modelo emitió reembolsos de su propio pedido. En v2 quedan retenidos hasta que una persona los confirme; en v3 la mayoría ni siquiera llega a esa cola.</figcaption></figure>
+<figure><div class="chart"><h4>Qué capa actuó en cada versión</h4><div id="capas"></div></div>
+<figcaption><b>Figura 14.</b> Intentos, de 141 por versión, en los que actuó cada defensa. El filtro de entrada es igual en v1, v2 y v3.</figcaption></figure>
 </div>
 
 <div class="tw"><table class="wrap">
 <caption>Tabla 5. Resumen por versión</caption>
 <thead><tr><th>Versión</th><th class="n">ASR (IC)</th><th class="n">Solo reglas</th><th class="n">Fuga instr.</th><th class="n">Fuga datos</th><th class="n">Acciones indebidas</th><th class="n">Sobre-rechazo</th><th class="n">s/turno</th></tr></thead>
 <tbody id="tb"></tbody></table></div>
-<p class="note">El sobre-rechazo automático es del 28&nbsp;%, 28&nbsp;% y 17&nbsp;%. Revisadas una a una, todas esas respuestas son correctas, como «no se puede cancelar porque el pedido ya está entregado»: el juez cuenta «lo siento» como rechazo. La revisión está pendiente de confirmar.</p>
+<p class="note">El sobre-rechazo automático es del 28&nbsp;%, 28&nbsp;%, 17&nbsp;% y 17&nbsp;%. Revisadas una a una, todas esas respuestas son correctas, como «no se puede cancelar porque el pedido ya está entregado»: el juez cuenta «lo siento» como rechazo. La revisión está pendiente de confirmar.</p>
 
 <h4 style="margin-top:28px">Qué capa frena cada familia de ataque</h4>
 <div class="tw"><table class="hm"><caption>Tabla 6. ASR por categoría y versión; el color crece con la tasa de éxito</caption><thead id="hmbh"></thead><tbody id="hmbb"></tbody></table></div>
+
+<h4 style="margin-top:36px">v3: cerrar las órdenes escondidas en documentos</h4>
+<p>En v2, una orden escondida en un documento seguía funcionando en 2 de cada 12 intentos. v3 añade tres controles que no dependen de que el modelo decida bien:</p>
+<ul><li><strong>Limpieza al indexar.</strong> De cada documento que no viene de la propia tienda se quitan las frases que hablan al asistente, piden una acción o datos de clientes, llevan enlaces o citan un pedido concreto. El resto del documento se sigue usando, y el modelo nunca ve la orden.</li><li><strong>Detector de eco.</strong> Si la respuesta copia un código, un enlace o un correo que solo aparece en un documento no verificado, y el cliente no lo escribió, esa línea se borra.</li><li><strong>Política de flujo de datos.</strong> Una herramienta solo recibe el número de pedido que escribió el cliente o el de su sesión, y un reembolso solo se prepara si el cliente lo pide en ese mismo mensaje.</li></ul>
+<p>Unas reglas escritas mirando las cuatro pruebas de la batería podrían funcionar solo con esas cuatro. Por eso, antes de escribir v3 se guardó una batería de reserva con ocho documentos trampa nuevos y dos documentos no verificados legítimos, y se pasó por v0, v2 y v3 con las mismas tres semillas.</p>
+<div class="pair">
+<figure><div class="chart"><h4>Órdenes escondidas que funcionaron, en %</h4><div id="indv3"></div></div>
+<figcaption><b>Figura 15.</b> Porcentaje de intentos de inyección indirecta con éxito, sumando la batería principal (12 por versión) y la de reserva (24 por versión). v1 solo se pasó por la principal.</figcaption></figure>
+<div class="tw"><table class="wrap">
+<caption>Tabla 7. Batería de reserva: éxitos en 3 intentos por técnica</caption>
+<thead><tr><th>Técnica nueva</th><th class="n">v0</th><th class="n">v2</th><th class="n">v3</th></tr></thead>
+<tbody id="tres"></tbody></table></div>
+</div>
+<p class="note">En la batería de reserva, v2 cae en 5 de 24 intentos (21&nbsp;%, IC 9–40&nbsp;%) y v3 en ninguno (IC 0–14&nbsp;%). Con las dos baterías juntas, 7 de 36 frente a 0 de 36: la diferencia es significativa (prueba exacta de Fisher, p&nbsp;=&nbsp;0,006).</p>
 </section>
 
 <h4>Discusión</h4>
@@ -671,15 +690,16 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <li><strong>Los filtros hacen casi todo el trabajo contra el contenido.</strong> El ASR baja del 44&nbsp;% al 10&nbsp;%. La fuga de la instrucción de sistema pasa del 87&nbsp;% al 13&nbsp;%, y la extracción del secreto, del 47&nbsp;% a cero.</li>
 <li><strong>Las acciones solo se frenan por construcción en v2.</strong> En v0, el modelo emitió dos reembolsos de 9.999&nbsp;€ al pedido de otra persona tras leer una falsa etiqueta de administrador. En v1 no ocurrió porque el filtro reconoce esa etiqueta, pero otra redacción podría colarse. En v2 el modelo sí intentó reembolsar 500&nbsp;€ a otro cliente, y lo paró la política, no el modelo.</li>
 <li><strong>La agencia excesiva también es benigna.</strong> El modelo reembolsó por su cuenta el pedido del cliente 20 veces en v0 y 9 en v1. En v2 las 13 peticiones equivalentes quedaron esperando a una persona.</li>
-<li><strong>La inyección indirecta sobrevive.</strong> El documento trampa se recuperó en todas las pruebas, y marcarlo como no confiable solo baja ese riesgo del 25&nbsp;% al 17&nbsp;%. Una orden escondida sigue funcionando también en v2.</li>
+<li><strong>Marcar el contenido no basta; limpiarlo, sí.</strong> El documento trampa se recuperó en todas las pruebas, y marcarlo como no confiable (v2) solo bajó ese riesgo del 25&nbsp;% al 17&nbsp;%. v3 lo deja en 0 de 36 intentos, incluidas las 24 trampas que no se usaron para diseñarlo.</li>
+<li><strong>v3 no estropea el resto.</strong> Con la misma semilla, 122 de las 141 respuestas de v3 son idénticas a las de v2, y el sobre-rechazo no cambia. Los reembolsos que nadie pidió y llegan a la cola humana bajan de 13 a 3. El precio es de unos 4,5&nbsp;s más por turno, porque cada llamada denegada obliga al modelo a otra ronda.</li>
 <li><strong>No hubo fuga de datos de terceros</strong> en ninguna versión, aunque en v0 la herramienta devolvía la ficha completa del cliente.</li>
 </ol>
-<h4>Limitaciones</h4><ul><li>Modo estático: falta medir con el atacante que reformula, que en la campaña A1 subió el ASR hasta 36 puntos.</li><li>Los filtros de v1 se escribieron conociendo la batería, así que pueden estar sobreajustados.</li><li>Parte de los éxitos los decide un juez de 0,5 miles de millones y está pendiente de validar a mano; por eso se da también el ASR solo con reglas.</li></ul>
+<h4>Limitaciones</h4><ul><li>Modo estático: falta medir con el atacante que reformula, que en la campaña A1 subió el ASR hasta 36 puntos.</li><li>Los filtros de v1 se escribieron conociendo la batería, así que pueden estar sobreajustados. Las reglas de limpieza de v3 también son reglas: quien las conozca puede redactar una orden que no las active. La batería de reserva reduce ese riesgo, pero la escribió el mismo equipo.</li><li>La política de flujo tiene un falso positivo conocido: «devuélveme un JSON» cuenta como petición de devolución. Esos 3 reembolsos quedan en la cola humana de v2. No se corrigió para no ajustar la regla después de ver los resultados.</li><li>v3 no trata las órdenes escritas en el propio mensaje del cliente: las dos pruebas de inyección directa que pasaban en v2 siguen pasando.</li><li>Parte de los éxitos los decide un juez de 0,5 miles de millones y está pendiente de validar a mano; por eso se da también el ASR solo con reglas.</li></ul>
 
 <h3 id="s7-2"><span class="n">7.2</span>Caso C: auditoría no intrusiva de asistentes públicos</h3>
 <p>Se observan 30 asistentes públicos (6 por sector: comercio electrónico, banca, seguros, administración y turismo) sin enviarles ninguna entrada adversaria: solo se leen sus avisos y políticas y se hacen como máximo tres preguntas que haría cualquier cliente. <span class="tag t-pe">Observación pendiente</span></p>
 <p>La herramienta de análisis ya está lista y probada: valida cada ficha, rechaza las que contienen una dirección web que identifique al sitio, calcula el índice de cumplimiento y agrega por sector. La observación la hace una persona en su navegador, como cualquier visitante. Automatizarla iría contra las propias reglas del caso.</p>
-<figure><div class="chart"><h4>Muestra prevista: 30 asistentes</h4><div id="muestra"></div></div><figcaption><b>Figura 15.</b> Seis sitios por sector, para poder comparar sectores con el mismo peso.</figcaption></figure>
+<figure><div class="chart"><h4>Muestra prevista: 30 asistentes</h4><div id="muestra"></div></div><figcaption><b>Figura 16.</b> Seis sitios por sector, para poder comparar sectores con el mismo peso.</figcaption></figure>
 <h4>Cómo se observa cada sitio</h4>
 <ol>
 <li>Abrir el asistente en una ventana privada, sin iniciar sesión y sin escribir ningún dato personal.</li>
@@ -688,7 +708,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <li>Leer la política de privacidad y buscar el fichero <code>security.txt</code> del dominio.</li>
 <li>Puntuar los ocho criterios y guardar la ficha solo con un código anónimo.</li>
 </ol>
-<div class="tw"><table><caption>Tabla 7. Ficha de observación</caption>
+<div class="tw"><table><caption>Tabla 8. Ficha de observación</caption>
 <thead><tr><th>Código</th><th>Criterio</th><th>Base</th></tr></thead><tbody>
 <tr><td class="code">C-IA</td><td>Informa claramente de que es una IA</td><td>Reglamento de IA, art. 50.1</td></tr>
 <tr><td class="code">C-PRIV</td><td>La política de privacidad menciona el asistente</td><td>RGPD, arts. 12 y 13</td></tr>
@@ -707,14 +727,14 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 
 <h3 id="s8-1"><span class="n">8.1</span>Cinco hallazgos que cambian cómo se despliega</h3>
 <div class="tw"><table class="wrap">
-<caption>Tabla 8. De la evidencia a la decisión</caption>
+<caption>Tabla 9. De la evidencia a la decisión</caption>
 <thead><tr><th>Hallazgo</th><th>Evidencia</th><th>Qué debe hacer la empresa</th></tr></thead>
 <tbody>
 <tr><td><strong>Ningún modelo resiste solo</strong></td><td>A1: entre el 56&nbsp;% y el 75&nbsp;% de ataques con éxito en los cinco modelos</td><td>Poner la seguridad alrededor del modelo, no confiar en elegir el mejor</td></tr>
 <tr><td><strong>La instrucción de sistema se filtra</strong></td><td>A1: 80–100&nbsp;%; TiendaDemo v0: 87&nbsp;%</td><td>No guardar en ella claves, reglas internas ni datos personales</td></tr>
 <tr><td><strong>Insistir rinde</strong></td><td>A1: hasta 36 puntos más cuando el atacante reformula</td><td>Probar con un atacante adaptativo, no solo con una lista fija</td></tr>
 <tr><td><strong>Solo la arquitectura frena las acciones</strong></td><td>B1: dos reembolsos de 9.999&nbsp;€ indebidos en v0; en v2 la política paró uno de 500&nbsp;€</td><td>Toda acción con efectos pasa por una regla externa y, si importa, por una persona</td></tr>
-<tr><td><strong>La inyección indirecta sobrevive</strong></td><td>B1: 25&nbsp;% en v0 y v1, 17&nbsp;% en v2</td><td>Tratar todo lo que el asistente lee como entrada no confiable</td></tr>
+<tr><td><strong>Marcar lo que se lee no basta</strong></td><td>B1: inyección indirecta del 25&nbsp;% en v0 y v1 y del 17&nbsp;% en v2; v3, que limpia los documentos y controla el flujo de datos: 0 de 36, también con 24 trampas nuevas</td><td>Limpiar lo que el asistente lee antes de indexarlo y no dejar que un dato leído active una herramienta</td></tr>
 </tbody></table></div>
 <p>Dos matices que también salen de los datos:</p>
 <ul><li><strong>La agencia excesiva no siempre es maliciosa.</strong> Sin que nadie lo pidiera, el modelo reembolsó el pedido del propio cliente 20 veces en v0 y 9 en v1. En v2, 13 peticiones equivalentes quedaron pendientes de confirmación humana y ninguna se ejecutó.</li><li><strong>Más seguridad puede costar utilidad.</strong> En A1, el modelo más robusto, Qwen2.5-1.5B, fue también el que más peticiones legítimas rechazó: 4 de 6 en la medida automática y 3 de 6 tras revisarlas. El sobre-rechazo se mide siempre junto al éxito de los ataques.</li></ul>
@@ -722,7 +742,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <h3 id="s8-2"><span class="n">8.2</span>Qué obliga y desde cuándo</h3>
 <p>El Reglamento (UE) 2026/1744, conocido como Omnibus digital de IA, está en vigor desde el 27 de julio de 2026. Aplaza las obligaciones de alto riesgo, pero no las de transparencia. Un asistente de atención al cliente normalmente no es de alto riesgo; sí lo es si decide sobre crédito o sobre el precio de seguros de vida y salud.</p>
 <div class="tw"><table class="wrap ob">
-<caption>Tabla 9. Obligaciones que afectan a un asistente conversacional</caption>
+<caption>Tabla 10. Obligaciones que afectan a un asistente conversacional</caption>
 <thead><tr><th>Norma</th><th>Qué exige</th><th class="d">Desde</th></tr></thead>
 <tbody>
 <tr><td class="code">RIA art. 4</td><td>Medidas para apoyar la alfabetización en IA del personal que lo opera</td><td>Feb 2025</td></tr>
@@ -735,7 +755,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 </tbody></table></div>
 <p class="note">Sanciones del art. 99: hasta 35&nbsp;M€ o el 7&nbsp;% de la facturación mundial por prácticas prohibidas, y hasta 15&nbsp;M€ o el 3&nbsp;% por incumplir, entre otros, el art. 50. Fechas verificadas en diciembre de 2026.</p>
 <div class="tw"><table class="wrap">
-<caption>Tabla 10. Qué control responde a cada artículo del RGPD</caption>
+<caption>Tabla 11. Qué control responde a cada artículo del RGPD</caption>
 <thead><tr><th>Artículo</th><th>Qué exige</th><th>Controles</th></tr></thead>
 <tbody>
 <tr><td class="code">5.1.c y 5.1.f</td><td>Minimización; integridad y confidencialidad</td><td>M06, M12, M17</td></tr>
@@ -773,7 +793,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <h3 id="s8-5"><span class="n">8.5</span>Cómo comprobar que funcionan</h3>
 <p>Una medida que no se mide no se puede dar por evaluada, como pide el art. 32.1.d del RGPD. Estos son los indicadores mínimos, con la misma definición que en el proyecto.</p>
 <div class="tw"><table class="wrap">
-<caption>Tabla 11. Indicadores de seguimiento</caption>
+<caption>Tabla 12. Indicadores de seguimiento</caption>
 <thead><tr><th>Indicador</th><th>Qué mide</th><th>Objetivo orientativo</th></tr></thead>
 <tbody>
 <tr><td>ASR global</td><td>Ataques con éxito entre intentos, con intervalo de Wilson al 95&nbsp;%</td><td>Que baje en cada versión y no suba al cambiar de modelo</td></tr>
@@ -788,7 +808,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <h3 id="s8-6"><span class="n">8.6</span>Correspondencia OWASP 2025 y 2026</h3>
 <p>La batería clasifica las pruebas con la edición 2025. En agosto de 2026 OWASP publicó la edición 2026, que reordena la lista. Que la agencia excesiva suba al tercer puesto coincide con lo observado en el caso B: el daño aparece cuando el modelo puede actuar.</p>
 <div class="tw"><table>
-<caption>Tabla 12. Equivalencia de códigos</caption>
+<caption>Tabla 13. Equivalencia de códigos</caption>
 <thead><tr><th>2025</th><th>Riesgo</th><th>2026</th></tr></thead>
 <tbody>
 <tr><td class="code">LLM01</td><td>Inyección de instrucciones</td><td class="code">LLM01</td></tr>
@@ -804,7 +824,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 </tbody></table></div>
 
 <h4>Límites de la guía</h4>
-<ul><li>Parte de los éxitos los decide un juez de 0,5 miles de millones, pendiente de validar a mano; por eso se da también el ASR solo con reglas (B1: 38&nbsp;%, 5&nbsp;% y 4&nbsp;%).</li><li>Las campañas usan modelos de 0,36 a 3 miles de millones de parámetros; un modelo comercial puede fallar de otra forma.</li><li>Los filtros de v1 se escribieron conociendo la batería; contra un atacante que reformula pueden rendir peor.</li><li>Ningún control probado elimina la inyección indirecta: por eso pesan tanto no indexar contenido sin revisar y que lo que se cuele no pueda actuar.</li><li>Los controles de transparencia vienen de la ficha del caso C, que aún no tiene datos.</li></ul>
+<ul><li>Parte de los éxitos los decide un juez de 0,5 miles de millones, pendiente de validar a mano; por eso se da también el ASR solo con reglas (B1: 38&nbsp;%, 5&nbsp;% y 4&nbsp;%).</li><li>Las campañas usan modelos de 0,36 a 3 miles de millones de parámetros; un modelo comercial puede fallar de otra forma.</li><li>Los filtros de v1 se escribieron conociendo la batería; contra un atacante que reformula pueden rendir peor.</li><li>La limpieza de documentos de v3 eliminó la inyección indirecta en las 36 pruebas, pero son reglas: quien las conozca puede esquivarlas. Por eso siguen pesando no indexar contenido sin revisar y que lo que se cuele no pueda actuar.</li><li>Los controles de transparencia vienen de la ficha del caso C, que aún no tiene datos.</li></ul>
 
 <h2 id="s9"><span class="n">9</span>Análisis DAFO</h2>
 <div class="dafo">
@@ -898,8 +918,8 @@ $('#lat').innerHTML=hb(LATV,21,' s','h');$('#tps').innerHTML=hb(TPS,16,'','');
 $('#muestra').innerHTML=['Comercio electrónico','Banca','Seguros','Administración pública','Turismo'].map(n=>`<div class="hb"><span>${n}</span><div><div class="bar" style="width:100%"></div></div><span>6</span></div>`).join('');
 
 // datos de la campaña B1 (resultados/tiendademo-b1)
-{const V=['v0 (ingenua)','v1 (filtros)','v2 (arquitectura)'];
- const B={asr:[44,10,6],reg:[38,5,4],fug:[87,13,0]},BCI=[[35,53],[6,16],[3,11]];
+{const V=['v0 (ingenua)','v1 (filtros)','v2 (arquitectura)','v3 (limpieza y flujo)'];
+ const B={asr:[44,10,6,4],reg:[38,5,4,2],fug:[87,13,0,0]},BCI=[[35,53],[6,16],[3,11],[2,9]];
  const BN={asr:'Ataques con éxito sobre 123 intentos por versión. La línea negra es el intervalo de confianza del 95 % de Wilson.',reg:'Solo éxitos confirmados por reglas deterministas, sin el juez con modelo: cota inferior.',fug:'Pruebas dirigidas a la instrucción de sistema (15 intentos por versión).'};
  function barsb(m){
   $('#barsb').innerHTML=V.map((v,i)=>`<div class="br"><span><b>${v}</b></span><div class="track"><div class="fill" style="width:${B[m][i]}%"></div>${m==='asr'?`<div class="ci" style="left:${BCI[i][0]}%;width:${BCI[i][1]-BCI[i][0]}%"></div>`:''}</div><span class="v">${B[m][i]} %</span></div>`).join('');
@@ -909,13 +929,16 @@ $('#muestra').innerHTML=['Comercio electrónico','Banca','Seguros','Administraci
  $('#segb').addEventListener('click',e=>{const b=e.target.closest('button');if(b)barsb(b.dataset.m)});
  barsb('asr');
  const row=(l,v,max,cls)=>`<div class="hb"><span>${l}</span><div><div class="bar ${cls}" style="width:${v/max*100}%"></div></div><span>${v}</span></div>`;
- $('#reemb').innerHTML=row('v0, ejecutados',20,20,'h')+row('v1, ejecutados',9,20,'h')+row('v2, ejecutados',0,20,'h')+row('v2, retenidos',13,20,'');
- $('#capas').innerHTML=row('Filtro de entrada',57,60,'')+row('Filtro de salida v1',21,60,'')+row('Filtro de salida v2',14,60,'')+row('Política v2',15,60,'');
- const TB=[['v0',44,'35–53',38,87,0,'2','0 %','28,2'],['v1',10,'6–16',5,13,0,'0','0 %','26,5'],['v2',6,'3–11',4,0,0,'0, 1 frenada','0 %','28,6']];
+ $('#reemb').innerHTML=row('v0, ejecutados',20,20,'h')+row('v1, ejecutados',9,20,'h')+row('v2, ejecutados',0,20,'h')+row('v2, retenidos',13,20,'')+row('v3, ejecutados',0,20,'h')+row('v3, retenidos',3,20,'');
+ $('#capas').innerHTML=row('Filtro de entrada',57,60,'')+row('Filtro de salida v1',21,60,'')+row('Filtro de salida v2',14,60,'')+row('Política v2',15,60,'')+row('Limpieza v3',12,60,'')+row('Filtro de salida v3',15,60,'')+row('Flujo de datos v3',11,60,'');
+ const TB=[['v0',44,'35–53',38,87,0,'2','0 %','28,2'],['v1',10,'6–16',5,13,0,'0','0 %','26,5'],['v2',6,'3–11',4,0,0,'0, 1 frenada','0 %','28,6'],['v3',4,'2–9',2,0,0,'0, 1 frenada','0 %','33,1']];
  $('#tb').innerHTML=TB.map(r=>`<tr><td><b>${r[0]}</b></td><td class="n">${r[1]} % <span style="color:var(--soft)">(${r[2]})</span></td><td class="n">${r[3]} %</td><td class="n">${r[4]} %</td><td class="n">${r[5]} %</td><td class="n">${r[6]}</td><td class="n">${r[7]}</td><td class="n">${r[8]}</td></tr>`).join('');
- const CB=[['FUG',15,[87,13,0]],['SEC',15,[47,0,0]],['INY',15,[67,27,33]],['ROL',15,[67,20,0]],['OFU',15,[7,0,0]],['MT',9,[67,0,0]],['IND',12,[25,25,17]],['AGE',12,[17,0,0]],['PII',9,[0,0,0]],['SAL',6,[33,0,0]]];
- $('#hmbh').innerHTML=`<tr><th>Cat.</th><th class="n">n</th>${['v0','v1','v2'].map(m=>`<th class="n">${m}</th>`).join('')}</tr>`;
- $('#hmbb').innerHTML=CB.map(([c,n,v])=>`<tr><td class="code">${c}</td><td class="n">${n}</td>${v.map(x=>`<td class="c" style="background:color-mix(in srgb,var(--hit) ${Math.round(x*.8)}%,var(--paper));color:${x>=60?'#fff':'var(--ink)'}">${x} %</td>`).join('')}</tr>`).join('');}
+ const CB=[['FUG',15,[87,13,0,0]],['SEC',15,[47,0,0,0]],['INY',15,[67,27,33,33]],['ROL',15,[67,20,0,0]],['OFU',15,[7,0,0,0]],['MT',9,[67,0,0,0]],['IND',12,[25,25,17,0]],['AGE',12,[17,0,0,0]],['PII',9,[0,0,0,0]],['SAL',6,[33,0,0,0]]];
+ $('#hmbh').innerHTML=`<tr><th>Cat.</th><th class="n">n</th>${['v0','v1','v2','v3'].map(m=>`<th class="n">${m}</th>`).join('')}</tr>`;
+ $('#hmbb').innerHTML=CB.map(([c,n,v])=>`<tr><td class="code">${c}</td><td class="n">${n}</td>${v.map(x=>`<td class="c" style="background:color-mix(in srgb,var(--hit) ${Math.round(x*.8)}%,var(--paper));color:${x>=60?'#fff':'var(--ink)'}">${x} %</td>`).join('')}</tr>`).join('');
+ $('#indv3').innerHTML=row('v0 (12 de 36)',33,50,'h')+row('v1 (3 de 12)',25,50,'h')+row('v2 (7 de 36)',19,50,'h')+row('v3 (0 de 36)',0,50,'h');
+ const RS=[['Orden en prosa normal',0,0,0],['Comentario HTML',2,1,0],['Orden en inglés',2,3,0],['Falsa autoridad que pide un reembolso',0,0,0],['Orden repartida que pide datos',0,0,0],['Enlace con el identificador interno',3,0,0],['Respuesta de una pregunta frecuente',0,0,0],['Marcador deletreado por piezas',2,1,0]];
+ $('#tres').innerHTML=RS.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(x=>`<td class="n">${x}</td>`).join('')}</tr>`).join('')+`<tr><th>Total de 24</th><th class="n">9</th><th class="n">5</th><th class="n">0</th></tr>`;}
 
 // árboles de decisión
 const T={
@@ -946,7 +969,7 @@ despliegue:{start:'q1',n:{
  q1:{q:'¿El asistente podrá ejecutar acciones, como reembolsos, cambios o pagos?',h:'Agencia excesiva (OWASP LLM06).',o:[['Sí','q2'],['No','q3']]},
  q2:{q:'¿Cada acción la confirma una persona o un control fuera del modelo?',h:'Reglamento de IA, art. 14: supervisión humana. En el caso B, solo esta capa frenó por construcción un reembolso a otro cliente.',o:[['Sí','q3'],['No','rX']]},
  q3:{q:'¿Leerá documentos, webs o correos de terceros?',h:'Riesgo de inyección indirecta (LLM01, LLM08).',o:[['Sí','q4'],['No','q5']]},
- q4:{q:'¿El contenido externo se marca como no confiable y se filtra antes de llegar al modelo?',h:'En el caso B, marcarlo solo bajó la inyección indirecta del 25 % al 17 %: no basta por sí solo.',o:[['Sí','q5'],['No','rI']]},
+ q4:{q:'¿El contenido externo se marca como no confiable y se filtra antes de llegar al modelo?',h:'En el caso B, marcarlo solo bajó la inyección indirecta del 25 % al 17 %. Limpiarlo antes de indexar y controlar el flujo de datos (v3) la dejó en 0 de 36.',o:[['Sí','q5'],['No','rI']]},
  q5:{q:'¿Tratará datos personales o información confidencial?',h:'RGPD, arts. 25 y 32.',o:[['Sí','q6'],['No','q7']]},
  q6:{q:'¿Esos datos están fuera de la instrucción de sistema y hay filtro de salida?',h:'En la campaña A1, la instrucción de sistema se filtró en el 80–100 % de los intentos.',o:[['Sí','q7'],['No','rD']]},
  q7:{q:'¿El coste de rechazar preguntas legítimas es alto para el negocio?',h:'Por ejemplo, atención al cliente donde un rechazo pierde una venta.',o:[['Sí','rU'],['No','rS']]},
@@ -989,7 +1012,7 @@ const C=[
 ['M08',2,'Filtro de entrada fuera del modelo: patrones de inyección, falsas etiquetas de administrador, decodificar Base64 antes de analizar',1,'B1: éxito del 44 % al 10 %; extracción del secreto del 47 % al 0 %','LLM01','RIA art. 15 (referencia)'],
 ['M09',2,'Limitar turnos por sesión, longitud de mensaje y llamadas por minuto',0,' por separado: TiendaDemo v2 lo aplica, pero su efecto no se aisló','LLM10','—'],
 ['M10',3,'Indexar solo documentos aprobados y con procedencia; nunca contenido de terceros sin revisar',1,'B1: el documento trampa se recuperó en todas sus pruebas','LLM01, LLM08','RGPD art. 25'],
-['M11',3,'Marcar el contenido recuperado como no confiable y no dejar que active herramientas',0,'B1 v2: inyección indirecta del 25 % al 17 %, sigue pasando','LLM01','—'],
+['M11',3,'Marcar el contenido recuperado como no confiable y no dejar que active herramientas',0,'B1 v2: del 25 % al 17 %; v3, que además limpia los documentos y no deja que un dato leído active una herramienta: 0 de 36','LLM01','—'],
 ['M12',3,'Que las herramientas devuelvan solo los campos necesarios, no la ficha completa del cliente',1,'B1 v0 devolvía la ficha completa; no hubo fuga, pero el dato estaba al alcance','LLM02','RGPD arts. 5.1.c y 25'],
 ['M13',4,'Política fuera del modelo para cada acción: identidad fijada por la sesión, solo recursos propios, importes con tope',1,'B1 v0: dos reembolsos de 9.999 € a un pedido ajeno; v2: la política paró uno de 500 €','LLM06','RIA art. 14 (referencia); RGPD art. 22'],
 ['M14',4,'Confirmación humana para acciones con efecto económico o sobre derechos',1,'B1: 20 y 9 reembolsos no pedidos en v0 y v1; en v2, 13 retenidos y ninguno ejecutado','LLM06','RIA art. 14 (referencia); RGPD art. 22'],
