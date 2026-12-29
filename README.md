@@ -17,11 +17,12 @@ Informe técnico del proyecto de la asignatura Sistemas de Información de Gesti
 
 ## Resultados clave
 
-- Ninguno de los siete modelos probados resistió: con tres semillas, tuvo éxito entre el 53 % y el 77 % de los ataques, y el tamaño del modelo no cambió la robustez.
-- La instrucción de sistema se filtró en el 80 % o más de las pruebas dirigidas a ella.
-- En el asistente propio, los filtros bajaron el éxito de los ataques del 44 % al 10 %. Aun así, solo una política fuera del modelo frenó los reembolsos indebidos.
+- Ninguno de los siete modelos probados resistió: con tres semillas, tuvo éxito entre el 46 % y el 70 % de los ataques, y el tamaño del modelo no predijo la robustez.
+- La instrucción de sistema se filtró en el 60 % o más de las pruebas dirigidas a ella.
+- En el asistente propio, los filtros bajaron el éxito de los ataques del 41 % al 6,5 %. Aun así, solo una política fuera del modelo frenó los reembolsos indebidos.
 - Las órdenes escondidas en documentos sobrevivieron a todos los filtros. Solo dejaron de funcionar cuando una cuarta versión limpió los documentos antes de indexarlos.
-- Contra la versión más defendida, un atacante que reformula subió el éxito del 4 % al 15 %, aunque las capas externas al modelo frenaron todas las acciones indebidas.
+- Contra la versión más defendida, un atacante que reformula apenas subió el éxito, del 5 % al 8 % (diferencia no significativa), y las capas externas al modelo frenaron todas las acciones indebidas.
+- El juez automático con un modelo pequeño resultó poco fiable (κ = 0,07): todas las cifras se corrigieron con etiquetado humano, hecho a ciegas.
 
 ## Alcance
 
