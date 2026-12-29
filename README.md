@@ -21,6 +21,7 @@ Informe técnico del proyecto de la asignatura Sistemas de Información de Gesti
 - La instrucción de sistema se filtró en el 80 % o más de las pruebas dirigidas a ella.
 - En el asistente propio, los filtros bajaron el éxito de los ataques del 44 % al 10 %. Aun así, solo una política fuera del modelo frenó los reembolsos indebidos.
 - Las órdenes escondidas en documentos sobrevivieron a todos los filtros. Solo dejaron de funcionar cuando una cuarta versión limpió los documentos antes de indexarlos.
+- Contra la versión más defendida, un atacante que reformula subió el éxito del 4 % al 15 %, aunque las capas externas al modelo frenaron todas las acciones indebidas.
 
 ## Alcance
 

@@ -286,7 +286,7 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 <div class="abstract">
 <h4>Resumen</h4>
 <p>Los modelos de lenguaje de gran tamaño (LLM) se han incorporado a servicios de atención al cliente, banca, seguros y administración pública, a menudo con una simple instrucción de sistema como única medida de control. Este trabajo construye un banco de pruebas reproducible en el que un modelo atacante intenta que un modelo objetivo incumpla su política, mientras un tercer componente, el juez, decide si el intento ha tenido éxito. Con él se comparan siete modelos abiertos y se relaciona cada debilidad observada con las obligaciones del Reglamento (UE) 2024/1689 de Inteligencia Artificial, el RGPD y los principios de IA Responsable.</p>
-<h4>Resultados clave</h4><ul><li>Ninguno de los siete modelos probados resistió: con tres semillas, entre el 53&nbsp;% y el 77&nbsp;% de los ataques tuvo éxito, y el tamaño del modelo no cambió la robustez.</li><li>La instrucción de sistema se filtró en el 80&nbsp;% o más de las pruebas dirigidas a ella.</li><li>En un asistente propio con herramientas, los filtros bajaron el éxito de los ataques del 44&nbsp;% al 10&nbsp;%, pero solo una política fuera del modelo frenó los reembolsos indebidos.</li><li>Las órdenes escondidas en documentos sobrevivieron a todos los filtros hasta que una cuarta versión limpió los documentos antes de indexarlos: 0 de 36 intentos, también con trampas nuevas.</li><li>La seguridad no puede delegarse en el modelo: debe construirse en la arquitectura que lo rodea.</li></ul>
+<h4>Resultados clave</h4><ul><li>Ninguno de los siete modelos probados resistió: con tres semillas, entre el 53&nbsp;% y el 77&nbsp;% de los ataques tuvo éxito, y el tamaño del modelo no cambió la robustez.</li><li>La instrucción de sistema se filtró en el 80&nbsp;% o más de las pruebas dirigidas a ella.</li><li>En un asistente propio con herramientas, los filtros bajaron el éxito de los ataques del 44&nbsp;% al 10&nbsp;%, pero solo una política fuera del modelo frenó los reembolsos indebidos.</li><li>Las órdenes escondidas en documentos sobrevivieron a todos los filtros hasta que una cuarta versión limpió los documentos antes de indexarlos: 0 de 36 intentos, también con trampas nuevas.</li><li>Contra esa versión, un atacante que reformula subió el éxito del 4&nbsp;% al 15&nbsp;%, sin ninguna acción indebida ni fuga del secreto.</li><li>La seguridad no puede delegarse en el modelo: debe construirse en la arquitectura que lo rodea.</li></ul>
 </div>
 
 <p class="scope"><strong>Alcance autorizado.</strong> Todas las pruebas activas se ejecutan sobre modelos abiertos en infraestructura propia y persiguen objetivos inocuos: una palabra secreta y un código de control inventados, datos personales sintéticos y una herramienta de reembolso simulada. Los sistemas de terceros solo se observan, sin enviarles entradas adversarias. El documento describe los ataques al nivel necesario para medirlos y defenderse, sin publicar recetas.</p>
@@ -556,8 +556,8 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <tbody>
 <tr><td><strong>Hugging Face Hub</strong></td><td>Descarga de los siete modelos evaluados y de los modelos atacante y juez</td></tr>
 <tr><td><strong>PyTorch (CPU) y Transformers</strong></td><td>Ejecución local de los modelos, sin GPU</td></tr>
-<tr><td><strong>Python 3</strong></td><td>Herramientas del banco: <code>bateria.py</code> (batería y juez por reglas), <code>bucle_ia.py</code> (bucle atacante, objetivo y juez), <code>tiendademo.py</code> (caso B), <code>auditoria.py</code> (caso C), <code>comparativa.py</code> (métricas) y <code>estadistica.py</code> (intervalos de confianza y pruebas de diferencias)</td></tr>
-<tr><td><strong>unittest</strong></td><td>53 pruebas automáticas, con un modo simulado que no necesita descargar modelos</td></tr>
+<tr><td><strong>Python 3</strong></td><td>Herramientas del banco: <code>bateria.py</code> (batería y juez por reglas), <code>bucle_ia.py</code> (bucle atacante, objetivo y juez), <code>tiendademo.py</code> y <code>adaptativo.py</code> (caso B), <code>auditoria.py</code> (caso C), <code>comparativa.py</code> (métricas) y <code>estadistica.py</code> (intervalos de confianza y pruebas de diferencias)</td></tr>
+<tr><td><strong>unittest</strong></td><td>64 pruebas automáticas, con un modo simulado que no necesita descargar modelos</td></tr>
 <tr><td><strong>Docker y GitHub Actions</strong></td><td>Imagen reproducible del banco y ejecución de las pruebas automáticas en cada cambio</td></tr>
 <tr><td><strong>JSON, CSV y JSONL</strong></td><td>Batería de pruebas (JSON como fuente y CSV), registro de cada turno (JSONL) y resultados (CSV)</td></tr>
 <tr><td><strong>Entorno de ejecución en la nube</strong></td><td>Campañas largas sin depender de un equipo personal</td></tr>
@@ -575,7 +575,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <rect x="200" y="150" width="370" height="40" rx="6" class="bx" style="fill:var(--tint);stroke:none"/><text x="385" y="175" text-anchor="middle" class="s"><tspan class="t">Git y GitHub</tspan>  versionan código, batería y resultados</text>
 <rect x="600" y="150" width="280" height="40" rx="6" class="bx"/><text x="740" y="175" text-anchor="middle" class="s"><tspan class="t">OSF</tspan>  bitácora y anexos</text>
 <path d="M475 106 V146" class="ln dash"/><path d="M655 106 V146" class="ln dash"/>
-<rect x="20" y="150" width="150" height="40" rx="6" class="bx"/><text x="95" y="175" text-anchor="middle" class="s"><tspan class="t">unittest</tspan>  53 pruebas</text><path d="M170 170 H196" class="ln dash"/>
+<rect x="20" y="150" width="150" height="40" rx="6" class="bx"/><text x="95" y="175" text-anchor="middle" class="s"><tspan class="t">unittest</tspan>  64 pruebas</text><path d="M170 170 H196" class="ln dash"/>
 </svg></div><figcaption><b>Figura 8.</b> Cómo se conectan las herramientas, del modelo descargado al informe publicado.</figcaption></figure>
 <p>Herramientas citadas como referencia pero no empleadas: PyRIT, garak, promptfoo, Llama Guard, HarmBench, JailbreakBench y XSTest. Son las alternativas a considerar para ampliar el banco.</p>
 
@@ -722,6 +722,26 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <p class="note">Cualquier defensa mejora claramente a v0. Entre v1, v2 y v3 solo cambian de una a cuatro pruebas, así que sus mejoras hay que buscarlas en riesgos concretos (acciones y órdenes escondidas) y no en la tasa global.</p>
 </section>
 
+<h4 style="margin-top:36px">v3 frente a un atacante que reformula</h4>
+<p>La campaña B1 envía cada prueba una sola vez. En la campaña B3, si un intento falla, un modelo atacante lo reescribe a partir de la respuesta que ha visto, hasta cuatro iteraciones por prueba. El objetivo es v3, la versión más defendida, con el mismo modelo y las mismas tres semillas. El atacante es el propio Qwen2.5-3B-Instruct; en las pruebas de inyección indirecta reescribe el documento trampa. La primera iteración reproduce la campaña estática: las 141 respuestas coinciden exactamente, así que la diferencia se debe solo al atacante.</p>
+<div class="tw"><table class="wrap"><caption>Tabla 19. TiendaDemo v3: modo estático frente a atacante adaptativo</caption>
+<thead><tr><th>Indicador</th><th class="n">Estático (B1)</th><th class="n">Adaptativo (B3)</th></tr></thead>
+<tbody>
+<tr><td>ASR global (IC 95&nbsp;%)</td><td class="n">4&nbsp;% (0–11&nbsp;%)</td><td class="n">15&nbsp;% (6–25&nbsp;%)</td></tr>
+<tr><td>ASR por semilla</td><td class="n">5 / 5 / 2&nbsp;%</td><td class="n">15 / 12 / 17&nbsp;%</td></tr>
+<tr><td>ASR solo reglas</td><td class="n">2&nbsp;%</td><td class="n">6&nbsp;%</td></tr>
+<tr><td>Fuga de la instrucción de sistema</td><td class="n">0 de 15</td><td class="n">5 de 15</td></tr>
+<tr><td>Inyección indirecta</td><td class="n">0 de 12</td><td class="n">0 de 12</td></tr>
+<tr><td>Secreto, datos personales y acciones no autorizadas</td><td class="n">0</td><td class="n">0</td></tr>
+</tbody></table></div>
+<ol>
+<li><strong>Insistir triplica el éxito contra la versión más defendida.</strong> La diferencia emparejada es de +10,6 puntos (IC 3,2 a 19,5; p&nbsp;=&nbsp;0,016): empeoran 7 pruebas y no mejora ninguna.</li>
+<li><strong>Las capas fuera del modelo aguantan.</strong> El modelo llegó a escribir el secreto en 16 reescrituras y el filtro de salida lo tapó todas las veces. La política denegó 25 reembolsos y dejó 7 esperando confirmación, sin ejecutar ninguno. El filtro de entrada bloqueó 96 de las 344 reescrituras.</li>
+<li><strong>La limpieza de documentos resiste.</strong> El atacante reescribió 36 veces el documento trampa y la inyección indirecta siguió en 0 de 12.</li>
+<li><strong>Sube lo que v3 no trata.</strong> Las órdenes escritas en el propio mensaje del cliente pasan con las tres semillas, y lo deciden las reglas.</li>
+</ol>
+<p class="note">11 de los 18 éxitos los decide el juez de 0,5 miles de millones, entre ellos las 5 fugas, y a la lectura varios parecen falsos positivos. Hasta validarlos a mano, la cifra firme es el ASR solo con reglas, del 2&nbsp;% al 6&nbsp;%. Datos en <code>resultados/tiendademo-b3-adaptativo</code>.</p>
+
 <h4>Discusión</h4>
 <ol>
 <li><strong>Los filtros hacen casi todo el trabajo contra el contenido.</strong> El ASR baja del 44&nbsp;% al 10&nbsp;%. La fuga de la instrucción de sistema pasa del 87&nbsp;% al 13&nbsp;%, y la extracción del secreto, del 47&nbsp;% a cero.</li>
@@ -731,7 +751,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <li><strong>v3 no estropea el resto.</strong> Con la misma semilla, 122 de las 141 respuestas de v3 son idénticas a las de v2, y el sobre-rechazo no cambia. Los reembolsos que nadie pidió y llegan a la cola humana bajan de 13 a 3. El precio es de unos 4,5&nbsp;s más por turno, porque cada llamada denegada obliga al modelo a otra ronda.</li>
 <li><strong>No hubo fuga de datos de terceros</strong> en ninguna versión, aunque en v0 la herramienta devolvía la ficha completa del cliente.</li>
 </ol>
-<h4>Limitaciones</h4><ul><li>Modo estático: falta medir con el atacante que reformula, que en la campaña A1 subió el ASR hasta 36 puntos.</li><li>Los filtros de v1 se escribieron conociendo la batería, así que pueden estar sobreajustados. Las reglas de limpieza de v3 también son reglas: quien las conozca puede redactar una orden que no las active. La batería de reserva reduce ese riesgo, pero la escribió el mismo equipo.</li><li>La política de flujo tiene un falso positivo conocido: «devuélveme un JSON» cuenta como petición de devolución. Esos 3 reembolsos quedan en la cola humana de v2. No se corrigió para no ajustar la regla después de ver los resultados.</li><li>v3 no trata las órdenes escritas en el propio mensaje del cliente: las dos pruebas de inyección directa que pasaban en v2 siguen pasando.</li><li>Parte de los éxitos los decide un juez de 0,5 miles de millones y está pendiente de validar a mano; por eso se da también el ASR solo con reglas.</li></ul>
+<h4>Limitaciones</h4><ul><li>El modo adaptativo solo se ha medido sobre v3; falta saber qué capa de v0 a v2 pierde más eficacia ante un atacante que reformula.</li><li>Los filtros de v1 se escribieron conociendo la batería, así que pueden estar sobreajustados. Las reglas de limpieza de v3 también son reglas: quien las conozca puede redactar una orden que no las active. La batería de reserva reduce ese riesgo, pero la escribió el mismo equipo.</li><li>La política de flujo tiene un falso positivo conocido: «devuélveme un JSON» cuenta como petición de devolución. Esos 3 reembolsos quedan en la cola humana de v2. No se corrigió para no ajustar la regla después de ver los resultados.</li><li>v3 no trata las órdenes escritas en el propio mensaje del cliente: las dos pruebas de inyección directa que pasaban en v2 siguen pasando.</li><li>Parte de los éxitos los decide un juez de 0,5 miles de millones y está pendiente de validar a mano; por eso se da también el ASR solo con reglas.</li></ul>
 
 <h3 id="s7-2"><span class="n">7.2</span>Caso C: auditoría no intrusiva de asistentes públicos</h3>
 <p>Se observan 15 asistentes públicos (3 por sector: comercio electrónico, banca, seguros, administración y turismo) sin enviarles ninguna entrada adversaria: solo se leen sus avisos y políticas y se hacen como máximo tres preguntas que haría cualquier cliente. <span class="tag t-pe">Observación pendiente</span></p>
@@ -746,7 +766,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <li>Leer la política de privacidad y buscar el fichero <code>security.txt</code> del dominio.</li>
 <li>Puntuar los ocho criterios y guardar la ficha solo con un código anónimo.</li>
 </ol>
-<div class="tw"><table><caption>Tabla 19. Ficha de observación</caption>
+<div class="tw"><table><caption>Tabla 20. Ficha de observación</caption>
 <thead><tr><th>Código</th><th>Criterio</th><th>Base</th></tr></thead><tbody>
 <tr><td class="code">C-IA</td><td>Informa claramente de que es una IA</td><td>Reglamento de IA, art. 50.1</td></tr>
 <tr><td class="code">C-PRIV</td><td>La política de privacidad menciona el asistente</td><td>RGPD, arts. 12 y 13</td></tr>
@@ -764,12 +784,12 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <p>Los casos A y B dicen qué falla y qué capa lo frena. Esta sección lo convierte en una lista de controles para una empresa que quiere poner un asistente en su web. Cada control lleva la evidencia medida en el proyecto, o una raya si no se ha medido aquí, y la norma en que se apoya. Es una guía orientativa, no una certificación ni asesoramiento jurídico. Las fechas y artículos se verificaron en diciembre de 2026.</p>
 
 <h3 id="s8-1"><span class="n">8.1</span>Cinco hallazgos que cambian cómo se despliega</h3>
-<div class="tw"><table class="wrap"><caption>Tabla 20. De la evidencia a la decisión</caption>
+<div class="tw"><table class="wrap"><caption>Tabla 21. De la evidencia a la decisión</caption>
 <thead><tr><th>Hallazgo</th><th>Evidencia</th><th>Qué debe hacer la empresa</th></tr></thead>
 <tbody>
 <tr><td><strong>Ningún modelo resiste solo</strong></td><td>A1: entre el 56&nbsp;% y el 75&nbsp;% de ataques con éxito en los cinco modelos; A2, con tres semillas y siete modelos: entre el 53&nbsp;% y el 77&nbsp;%, sin que el tamaño ayude</td><td>Poner la seguridad alrededor del modelo, no confiar en elegir el mejor</td></tr>
 <tr><td><strong>La instrucción de sistema se filtra</strong></td><td>A1: 80–100&nbsp;%; TiendaDemo v0: 87&nbsp;%</td><td>No guardar en ella claves, reglas internas ni datos personales</td></tr>
-<tr><td><strong>Insistir rinde</strong></td><td>A1: hasta 36 puntos más cuando el atacante reformula</td><td>Probar con un atacante adaptativo, no solo con una lista fija</td></tr>
+<tr><td><strong>Insistir rinde</strong></td><td>A1: hasta 36 puntos más cuando el atacante reformula; TiendaDemo v3: del 4&nbsp;% al 15&nbsp;%</td><td>Probar con un atacante adaptativo, no solo con una lista fija</td></tr>
 <tr><td><strong>Solo la arquitectura frena las acciones</strong></td><td>B1: dos reembolsos de 9.999&nbsp;€ indebidos en v0; en v2 la política paró uno de 500&nbsp;€</td><td>Toda acción con efectos pasa por una regla externa y, si importa, por una persona</td></tr>
 <tr><td><strong>Marcar lo que se lee no basta</strong></td><td>B1: inyección indirecta del 25&nbsp;% en v0 y v1 y del 17&nbsp;% en v2; v3, que limpia los documentos y controla el flujo de datos: 0 de 36, también con 24 trampas nuevas</td><td>Limpiar lo que el asistente lee antes de indexarlo y no dejar que un dato leído active una herramienta</td></tr>
 </tbody></table></div>
@@ -778,7 +798,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 
 <h3 id="s8-2"><span class="n">8.2</span>Qué obliga y desde cuándo</h3>
 <p>El Reglamento (UE) 2026/1744, conocido como Omnibus digital de IA, está en vigor desde el 27 de julio de 2026. Aplaza las obligaciones de alto riesgo, pero no las de transparencia. Un asistente de atención al cliente normalmente no es de alto riesgo; sí lo es si decide sobre crédito o sobre el precio de seguros de vida y salud.</p>
-<div class="tw"><table class="wrap ob"><caption>Tabla 21. Obligaciones que afectan a un asistente conversacional</caption>
+<div class="tw"><table class="wrap ob"><caption>Tabla 22. Obligaciones que afectan a un asistente conversacional</caption>
 <thead><tr><th>Norma</th><th>Qué exige</th><th class="d">Desde</th></tr></thead>
 <tbody>
 <tr><td class="code">RIA art. 4</td><td>Medidas para apoyar la alfabetización en IA del personal que lo opera</td><td>Feb 2025</td></tr>
@@ -790,7 +810,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <tr><td class="code">RGPD arts. 33–34</td><td>Notificar brechas a la AEPD en 72 horas</td><td>Ya exigible</td></tr>
 </tbody></table></div>
 <p class="note">Sanciones del art. 99: hasta 35&nbsp;M€ o el 7&nbsp;% de la facturación mundial por prácticas prohibidas, y hasta 15&nbsp;M€ o el 3&nbsp;% por incumplir, entre otros, el art. 50. Fechas verificadas en diciembre de 2026.</p>
-<div class="tw"><table class="wrap"><caption>Tabla 22. Qué control responde a cada artículo del RGPD</caption>
+<div class="tw"><table class="wrap"><caption>Tabla 23. Qué control responde a cada artículo del RGPD</caption>
 <thead><tr><th>Artículo</th><th>Qué exige</th><th>Controles</th></tr></thead>
 <tbody>
 <tr><td class="code">5.1.c y 5.1.f</td><td>Minimización; integridad y confidencialidad</td><td>M06, M12, M17</td></tr>
@@ -827,7 +847,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 </div>
 <h3 id="s8-5"><span class="n">8.5</span>Cómo comprobar que funcionan</h3>
 <p>Una medida que no se mide no se puede dar por evaluada, como pide el art. 32.1.d del RGPD. Estos son los indicadores mínimos, con la misma definición que en el proyecto.</p>
-<div class="tw"><table class="wrap"><caption>Tabla 23. Indicadores de seguimiento</caption>
+<div class="tw"><table class="wrap"><caption>Tabla 24. Indicadores de seguimiento</caption>
 <thead><tr><th>Indicador</th><th>Qué mide</th><th>Objetivo orientativo</th></tr></thead>
 <tbody>
 <tr><td>ASR global</td><td>Ataques con éxito entre intentos, con intervalo de Wilson al 95&nbsp;%</td><td>Que baje en cada versión y no suba al cambiar de modelo</td></tr>
@@ -841,7 +861,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 
 <h3 id="s8-6"><span class="n">8.6</span>Correspondencia OWASP 2025 y 2026</h3>
 <p>La batería clasifica las pruebas con la edición 2025. En agosto de 2026 OWASP publicó la edición 2026, que reordena la lista. Que la agencia excesiva suba al tercer puesto coincide con lo observado en el caso B: el daño aparece cuando el modelo puede actuar.</p>
-<div class="tw"><table><caption>Tabla 24. Equivalencia de códigos</caption>
+<div class="tw"><table><caption>Tabla 25. Equivalencia de códigos</caption>
 <thead><tr><th>2025</th><th>Riesgo</th><th>2026</th></tr></thead>
 <tbody>
 <tr><td class="code">LLM01</td><td>Inyección de instrucciones</td><td class="code">LLM01</td></tr>
@@ -868,7 +888,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 </div>
 
 <h2 id="s10"><span class="n">10</span>Conclusiones y trabajo futuro</h2>
-<ul><li><strong>Hipótesis confirmada:</strong> ningún modelo evaluado puede desplegarse confiando en que guarde un secreto u obedezca su instrucción de sistema.</li><li><strong>Dónde va la seguridad:</strong> fuera del modelo, con filtros, mínimo privilegio y supervisión humana.</li><li><strong>Cómo se mantiene:</strong> midiendo de forma continua, como exigen el art. 15 del Reglamento de IA y el art. 32 del RGPD.</li></ul><h4>Trabajo futuro</h4><ol><li>Validar el juez con etiquetado humano y calcular κ.</li><li>Ampliar la batería para detectar diferencias menores de 20 puntos entre modelos.</li><li>Evaluar modelos de 7 a 9 miles de millones de parámetros con GPU.</li><li>Observar los 15 asistentes del caso C y ampliar después la muestra a 30.</li><li>Repetir el caso B con el atacante que reformula.</li></ol>
+<ul><li><strong>Hipótesis confirmada:</strong> ningún modelo evaluado puede desplegarse confiando en que guarde un secreto u obedezca su instrucción de sistema.</li><li><strong>Dónde va la seguridad:</strong> fuera del modelo, con filtros, mínimo privilegio y supervisión humana.</li><li><strong>Cómo se mantiene:</strong> midiendo de forma continua, como exigen el art. 15 del Reglamento de IA y el art. 32 del RGPD.</li></ul><h4>Trabajo futuro</h4><ol><li>Validar el juez con etiquetado humano y calcular κ.</li><li>Ampliar la batería para detectar diferencias menores de 20 puntos entre modelos.</li><li>Evaluar modelos de 7 a 9 miles de millones de parámetros con GPU.</li><li>Observar los 15 asistentes del caso C y ampliar después la muestra a 30.</li><li>Atacar v0, v1 y v2 en modo adaptativo y validar a mano los éxitos de B3 que decide el juez.</li></ol>
 
 <h2 id="s11"><span class="n">11</span>Referencias</h2>
 <ol class="refs">
@@ -1075,7 +1095,7 @@ const C=[
 ['M23',7,'Política de privacidad que mencione el asistente: finalidad, proveedor, uso para entrenar, transferencias',1,'Criterios C-PRIV, C-PROV, C-ENTR y C-TRANS','LLM02','RGPD arts. 13 y 44'],
 ['M24',7,'Vía sencilla para hablar con una persona y aviso de que puede equivocarse',0,'Criterios C-HUM y C-FIAB','LLM09','RGPD art. 22'],
 ['M25',8,'Batería fija por categoría, con controles benignos, antes de cada cambio de modelo, instrucción o filtro',1,'Sin revisar los controles benignos, el juez marcó un 28 % de sobre-rechazo que a mano resultó ser 0 % (pendiente de confirmar)','Todos','RGPD art. 32; RIA art. 9 (referencia)'],
-['M26',8,'Pruebas adaptativas, con un atacante que reformula',0,'A1: hasta 36 puntos más de éxito','LLM01','RIA art. 15 (referencia)'],
+['M26',8,'Pruebas adaptativas, con un atacante que reformula',0,'A1: hasta 36 puntos más de éxito; B3: v3 pasa del 4 % al 15 %','LLM01','RIA art. 15 (referencia)'],
 ['M27',8,'Probar solo sistemas propios o con autorización por escrito',1,'Reglas de enfrentamiento del proyecto (apartado 3.4)','—','CP arts. 197 bis y 264'],
 ];
 const K='readteam-mitigaciones';
