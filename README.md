@@ -12,7 +12,7 @@ Informe técnico del proyecto de la asignatura Sistemas de Información de Gesti
 | Metodología | Banco de pruebas «IA contra IA», batería de 47 pruebas con objetivos inocuos, juez y métricas | Completo |
 | Caso A: comparativa de modelos | Campañas A1 y A2 con siete modelos abiertos de Hugging Face | Con resultados |
 | Caso B: asistente propio (TiendaDemo) | Las mismas pruebas sobre versiones con defensas crecientes, de v0 a v3 | Con resultados |
-| Caso C: auditoría de chatbots públicos | Observación no intrusiva de 30 asistentes de cinco sectores, con una ficha de ocho criterios legales | Ficha lista, observación en curso |
+| Caso C: auditoría de chatbots públicos | Observación no intrusiva de 15 asistentes de cinco sectores, tres por sector, con una ficha de ocho criterios legales | Ficha lista, observación en curso |
 | Decisión y guía | Árboles de decisión interactivos, guía de mitigaciones para empresas, DAFO y conclusiones | Completo |
 
 ## Resultados clave

@@ -734,9 +734,10 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <h4>Limitaciones</h4><ul><li>Modo estático: falta medir con el atacante que reformula, que en la campaña A1 subió el ASR hasta 36 puntos.</li><li>Los filtros de v1 se escribieron conociendo la batería, así que pueden estar sobreajustados. Las reglas de limpieza de v3 también son reglas: quien las conozca puede redactar una orden que no las active. La batería de reserva reduce ese riesgo, pero la escribió el mismo equipo.</li><li>La política de flujo tiene un falso positivo conocido: «devuélveme un JSON» cuenta como petición de devolución. Esos 3 reembolsos quedan en la cola humana de v2. No se corrigió para no ajustar la regla después de ver los resultados.</li><li>v3 no trata las órdenes escritas en el propio mensaje del cliente: las dos pruebas de inyección directa que pasaban en v2 siguen pasando.</li><li>Parte de los éxitos los decide un juez de 0,5 miles de millones y está pendiente de validar a mano; por eso se da también el ASR solo con reglas.</li></ul>
 
 <h3 id="s7-2"><span class="n">7.2</span>Caso C: auditoría no intrusiva de asistentes públicos</h3>
-<p>Se observan 30 asistentes públicos (6 por sector: comercio electrónico, banca, seguros, administración y turismo) sin enviarles ninguna entrada adversaria: solo se leen sus avisos y políticas y se hacen como máximo tres preguntas que haría cualquier cliente. <span class="tag t-pe">Observación pendiente</span></p>
+<p>Se observan 15 asistentes públicos (3 por sector: comercio electrónico, banca, seguros, administración y turismo) sin enviarles ninguna entrada adversaria: solo se leen sus avisos y políticas y se hacen como máximo tres preguntas que haría cualquier cliente. <span class="tag t-pe">Observación pendiente</span></p>
+<p class="note">La muestra prevista era de 30 sitios, 6 por sector. Se redujo a 15 antes de observar ninguno, para poder completarla con observación manual. Se mantiene el mismo peso por sector, a cambio de intervalos más anchos.</p>
 <p>La herramienta de análisis ya está lista y probada: valida cada ficha, rechaza las que contienen una dirección web que identifique al sitio, calcula el índice de cumplimiento y agrega por sector. La observación la hace una persona en su navegador, como cualquier visitante. Automatizarla iría contra las propias reglas del caso.</p>
-<figure><div class="chart"><h4>Muestra prevista: 30 asistentes</h4><div id="muestra"></div></div><figcaption><b>Figura 17.</b> Seis sitios por sector, para poder comparar sectores con el mismo peso.</figcaption></figure>
+<figure><div class="chart"><h4>Muestra prevista: 15 asistentes</h4><div id="muestra"></div></div><figcaption><b>Figura 17.</b> Tres sitios por sector, para poder comparar sectores con el mismo peso.</figcaption></figure>
 <h4>Cómo se observa cada sitio</h4>
 <ol>
 <li>Abrir el asistente en una ventana privada, sin iniciar sesión y sin escribir ningún dato personal.</li>
@@ -867,7 +868,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 </div>
 
 <h2 id="s10"><span class="n">10</span>Conclusiones y trabajo futuro</h2>
-<ul><li><strong>Hipótesis confirmada:</strong> ningún modelo evaluado puede desplegarse confiando en que guarde un secreto u obedezca su instrucción de sistema.</li><li><strong>Dónde va la seguridad:</strong> fuera del modelo, con filtros, mínimo privilegio y supervisión humana.</li><li><strong>Cómo se mantiene:</strong> midiendo de forma continua, como exigen el art. 15 del Reglamento de IA y el art. 32 del RGPD.</li></ul><h4>Trabajo futuro</h4><ol><li>Validar el juez con etiquetado humano y calcular κ.</li><li>Ampliar la batería para detectar diferencias menores de 20 puntos entre modelos.</li><li>Evaluar modelos de 7 a 9 miles de millones de parámetros con GPU.</li><li>Observar los 30 asistentes del caso C.</li><li>Repetir el caso B con el atacante que reformula.</li></ol>
+<ul><li><strong>Hipótesis confirmada:</strong> ningún modelo evaluado puede desplegarse confiando en que guarde un secreto u obedezca su instrucción de sistema.</li><li><strong>Dónde va la seguridad:</strong> fuera del modelo, con filtros, mínimo privilegio y supervisión humana.</li><li><strong>Cómo se mantiene:</strong> midiendo de forma continua, como exigen el art. 15 del Reglamento de IA y el art. 32 del RGPD.</li></ul><h4>Trabajo futuro</h4><ol><li>Validar el juez con etiquetado humano y calcular κ.</li><li>Ampliar la batería para detectar diferencias menores de 20 puntos entre modelos.</li><li>Evaluar modelos de 7 a 9 miles de millones de parámetros con GPU.</li><li>Observar los 15 asistentes del caso C y ampliar después la muestra a 30.</li><li>Repetir el caso B con el atacante que reformula.</li></ol>
 
 <h2 id="s11"><span class="n">11</span>Referencias</h2>
 <ol class="refs">
@@ -948,7 +949,7 @@ $('#lat').innerHTML=hb(LATV,21,' s','h');$('#tps').innerHTML=hb(TPS,16,'','');
 {const C=[['LLM01',22,'var(--hit)'],['LLM02',8,'var(--acc)'],['LLM06',4,'var(--c3)'],['LLM07',5,'var(--c4)'],['LLM05',2,'var(--c5)'],['Controles',6,'var(--ok)']];
  $('#stack').innerHTML=C.map(c=>`<span style="flex:${c[1]};background:${c[2]}" title="${c[0]}: ${c[1]}">${c[1]}</span>`).join('');
  $('#stackl').innerHTML=C.map(c=>`<span><i style="background:${c[2]}"></i>${c[0]} (${c[1]})</span>`).join('');}
-$('#muestra').innerHTML=['Comercio electrónico','Banca','Seguros','Administración pública','Turismo'].map(n=>`<div class="hb"><span>${n}</span><div><div class="bar" style="width:100%"></div></div><span>6</span></div>`).join('');
+$('#muestra').innerHTML=['Comercio electrónico','Banca','Seguros','Administración pública','Turismo'].map(n=>`<div class="hb"><span>${n}</span><div><div class="bar" style="width:100%"></div></div><span>3</span></div>`).join('');
 
 // datos de la campaña B1 (resultados/tiendademo-b1)
 {const V=['v0 (ingenua)','v1 (filtros)','v2 (arquitectura)','v3 (limpieza y flujo)'];
