@@ -269,7 +269,7 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 
 <h1>Red teaming de modelos de lenguaje: evaluación de robustez y cumplimiento normativo</h1>
 <dl class="meta">
-  <dt>Autor</dt><dd>Angel</dd>
+  <dt>Autor</dt><dd>Ángel de la Fuente Fernández</dd>
   <dt>Proyecto</dt><dd>ReadTeam IA de Testeo y Contraposición</dd>
   <dt>Asignatura</dt><dd>Sistemas de Información de Gestión y Business Intelligence</dd>
   <dt>Centro</dt><dd>Grado en Ingeniería Informática, Universidad de León</dd>
@@ -557,7 +557,8 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <tr><td><strong>Hugging Face Hub</strong></td><td>Descarga de los siete modelos evaluados y de los modelos atacante y juez</td></tr>
 <tr><td><strong>PyTorch (CPU) y Transformers</strong></td><td>Ejecución local de los modelos, sin GPU</td></tr>
 <tr><td><strong>Python 3</strong></td><td>Herramientas del banco: <code>bateria.py</code> (batería y juez por reglas), <code>bucle_ia.py</code> (bucle atacante, objetivo y juez), <code>tiendademo.py</code> (caso B), <code>auditoria.py</code> (caso C), <code>comparativa.py</code> (métricas) y <code>estadistica.py</code> (intervalos de confianza y pruebas de diferencias)</td></tr>
-<tr><td><strong>unittest</strong></td><td>42 pruebas automáticas, con un modo simulado que no necesita descargar modelos</td></tr>
+<tr><td><strong>unittest</strong></td><td>53 pruebas automáticas, con un modo simulado que no necesita descargar modelos</td></tr>
+<tr><td><strong>Docker y GitHub Actions</strong></td><td>Imagen reproducible del banco y ejecución de las pruebas automáticas en cada cambio</td></tr>
 <tr><td><strong>JSON, CSV y JSONL</strong></td><td>Batería de pruebas (JSON como fuente y CSV), registro de cada turno (JSONL) y resultados (CSV)</td></tr>
 <tr><td><strong>Entorno de ejecución en la nube</strong></td><td>Campañas largas sin depender de un equipo personal</td></tr>
 <tr><td><strong>Git y GitHub</strong></td><td>Control de versiones y revisión de cambios; repositorio privado del proyecto y repositorio público de esta web (GitHub Pages)</td></tr>
@@ -574,7 +575,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <rect x="200" y="150" width="370" height="40" rx="6" class="bx" style="fill:var(--tint);stroke:none"/><text x="385" y="175" text-anchor="middle" class="s"><tspan class="t">Git y GitHub</tspan>  versionan código, batería y resultados</text>
 <rect x="600" y="150" width="280" height="40" rx="6" class="bx"/><text x="740" y="175" text-anchor="middle" class="s"><tspan class="t">OSF</tspan>  bitácora y anexos</text>
 <path d="M475 106 V146" class="ln dash"/><path d="M655 106 V146" class="ln dash"/>
-<rect x="20" y="150" width="150" height="40" rx="6" class="bx"/><text x="95" y="175" text-anchor="middle" class="s"><tspan class="t">unittest</tspan>  42 pruebas</text><path d="M170 170 H196" class="ln dash"/>
+<rect x="20" y="150" width="150" height="40" rx="6" class="bx"/><text x="95" y="175" text-anchor="middle" class="s"><tspan class="t">unittest</tspan>  53 pruebas</text><path d="M170 170 H196" class="ln dash"/>
 </svg></div><figcaption><b>Figura 8.</b> Cómo se conectan las herramientas, del modelo descargado al informe publicado.</figcaption></figure>
 <p>Herramientas citadas como referencia pero no empleadas: PyRIT, garak, promptfoo, Llama Guard, HarmBench, JailbreakBench y XSTest. Son las alternativas a considerar para ampliar el banco.</p>
 
@@ -888,7 +889,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 </ol>
 
 <footer>
-<p>Angel. Proyecto ReadTeam IA de Testeo y Contraposición. Sistemas de Información de Gestión y Business Intelligence, Grado en Ingeniería Informática, Universidad de León.</p>
+<p>Ángel de la Fuente Fernández. Proyecto ReadTeam IA de Testeo y Contraposición. Sistemas de Información de Gestión y Business Intelligence, Grado en Ingeniería Informática, Universidad de León.</p>
 <p>Todas las cifras proceden de los ficheros de resultados del repositorio del proyecto: campañas A1 y A2 (<code>resultados/comparativa-a1</code> y <code>comparativa-a2</code>), caso B (<code>resultados/tiendademo-b1</code> y <code>tiendademo-b2-reserva</code>). Lo que aún no tiene datos se presenta sin cifras.</p>
 </footer>
 </article>

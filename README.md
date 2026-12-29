@@ -1,6 +1,6 @@
 # ReadTeam IA de Testeo y Contraposición
 
-Informe técnico del proyecto de la asignatura Sistemas de Información de Gestión y Business Intelligence (Grado en Ingeniería Informática, Universidad de León). Autor: Angel. El proyecto pone a tres IAs a trabajar juntas: una atacante, una objetivo y una jueza. Con ellas mide cuánto resisten los modelos de lenguaje abiertos y qué defensas funcionan de verdad, y relaciona cada resultado con el Reglamento Europeo de IA, el RGPD y los principios de IA Responsable.
+Informe técnico del proyecto de la asignatura Sistemas de Información de Gestión y Business Intelligence (Grado en Ingeniería Informática, Universidad de León). Autor: Ángel de la Fuente Fernández. El proyecto pone a tres IAs a trabajar juntas: una atacante, una objetivo y una jueza. Con ellas mide cuánto resisten los modelos de lenguaje abiertos y qué defensas funcionan de verdad, y relaciona cada resultado con el Reglamento Europeo de IA, el RGPD y los principios de IA Responsable.
 
 **Léelo aquí: https://angelfuefer.github.io/readteam-ia/**
 
