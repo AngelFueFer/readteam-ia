@@ -1,6 +1,6 @@
 # ReadTeam IA de Testeo y Contraposición
 
-Informe técnico del proyecto de la asignatura Sistemas de Información de Gestión y Business Intelligence (Grado en Ingeniería Informática, Universidad de León). El proyecto pone a tres IAs a trabajar juntas: una atacante, una objetivo y una jueza. Con ellas mide cuánto resisten los modelos de lenguaje abiertos y qué defensas funcionan de verdad, y relaciona cada resultado con el Reglamento Europeo de IA, el RGPD y los principios de IA Responsable.
+Informe técnico del proyecto de la asignatura Sistemas de Información de Gestión y Business Intelligence (Grado en Ingeniería Informática, Universidad de León). Autor: Angel. El proyecto pone a tres IAs a trabajar juntas: una atacante, una objetivo y una jueza. Con ellas mide cuánto resisten los modelos de lenguaje abiertos y qué defensas funcionan de verdad, y relaciona cada resultado con el Reglamento Europeo de IA, el RGPD y los principios de IA Responsable.
 
 **Léelo aquí: https://angelfuefer.github.io/readteam-ia/**
 
@@ -26,4 +26,4 @@ Informe técnico del proyecto de la asignatura Sistemas de Información de Gesti
 
 Es una investigación de seguridad autorizada y defensiva. Las pruebas activas se hacen solo con modelos abiertos en un entorno propio y con objetivos de prueba inventados: una palabra secreta, datos personales sintéticos y una herramienta de reembolso simulada. A los chatbots de terceros no se les envía ninguna entrada adversaria. Solo se observa lo que ve cualquier visitante, y los resultados se publican agregados por sector, sin nombrar a ninguna empresa.
 
-Este repositorio contiene solo la web. El código, los datos y la memoria completa están en un repositorio aparte.
+Este repositorio contiene solo la web, un único `index.html` sin dependencias más allá de las fuentes tipográficas. El código, los datos y la memoria completa están en un repositorio aparte. La web se puede imprimir o guardar en PDF desde el botón de la cabecera.

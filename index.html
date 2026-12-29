@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Red teaming de modelos de lenguaje: robustez y cumplimiento</title>
-<meta name="description" content="Informe técnico del proyecto ReadTeam de Testeo y Contraposición: marco teórico, marco legal, metodología, resultados de las campañas A1, A2 y B1, auditoría no intrusiva y árboles de decisión y guía de mitigaciones para empresas.">
+<meta name="description" content="Informe técnico del proyecto ReadTeam IA de Testeo y Contraposición: marco teórico, marco legal, metodología, resultados de las campañas A1, A2 y B1, auditoría no intrusiva y árboles de decisión y guía de mitigaciones para empresas.">
 <meta name="theme-color" content="#fbfbf9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14171b" media="(prefers-color-scheme: dark)">
+<script>try{const t=localStorage.getItem('readteam-tema');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -17,14 +18,15 @@
 :root{
   --bg:#fbfbf9;--paper:#ffffff;--ink:#1b1f24;--soft:#4a535e;--rule:#d9dcd8;--tint:#f0f2ef;
   --acc:#0b5d68;--acc-bg:#e3f0f1;--hit:#a8461e;--hit-bg:#f8e9e1;--ok:#2d6a3e;--ok-bg:#e5f1e7;--pend:#7a6a2a;--pend-bg:#f5f0dc;
+  --c3:#7a5a9e;--c4:#8a6212;--c5:#5b6b7a;
   --serif:"Source Serif 4",Georgia,serif;--sans:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
   color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#14171b;--paper:#1b1f24;--ink:#e6e8e6;--soft:#a5adb6;--rule:#343a42;--tint:#21262c;
-  --acc:#5fc0cc;--acc-bg:#16343a;--hit:#f08d63;--hit-bg:#3a2419;--ok:#7fcf92;--ok-bg:#1b3222;--pend:#e3cd78;--pend-bg:#33301c;color-scheme:dark}}
+  --acc:#5fc0cc;--acc-bg:#16343a;--hit:#f08d63;--hit-bg:#3a2419;--ok:#7fcf92;--ok-bg:#1b3222;--pend:#e3cd78;--pend-bg:#33301c;--c3:#b9a3dc;--c4:#e3cd78;--c5:#a5b3c0;color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#14171b;--paper:#1b1f24;--ink:#e6e8e6;--soft:#a5adb6;--rule:#343a42;--tint:#21262c;
-  --acc:#5fc0cc;--acc-bg:#16343a;--hit:#f08d63;--hit-bg:#3a2419;--ok:#7fcf92;--ok-bg:#1b3222;--pend:#e3cd78;--pend-bg:#33301c;color-scheme:dark}
+  --acc:#5fc0cc;--acc-bg:#16343a;--hit:#f08d63;--hit-bg:#3a2419;--ok:#7fcf92;--ok-bg:#1b3222;--pend:#e3cd78;--pend-bg:#33301c;--c3:#b9a3dc;--c4:#e3cd78;--c5:#a5b3c0;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scrollbar-color:var(--rule) var(--bg);accent-color:var(--acc);-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
@@ -36,7 +38,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .skip:focus{top:12px}
 .layout{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1320px;margin:0 auto}
 /* índice */
-.toc{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:32px 20px 32px max(20px,env(safe-area-inset-left,0px));border-right:1px solid var(--rule);font-family:var(--sans);font-size:14.5px}
+.toc{position:sticky;top:0;align-self:start;height:100vh;height:100dvh;overflow-y:auto;padding:32px 20px 32px max(20px,env(safe-area-inset-left,0px));border-right:1px solid var(--rule);font-family:var(--sans);font-size:14.5px}
 .toc .name{font-weight:700;font-size:15px;line-height:1.3;margin:0 0 4px}
 .toc .sub{color:var(--soft);font-size:13.5px;line-height:1.4;margin:0 0 22px}
 .toc ol{list-style:none;margin:0;padding:0}
@@ -51,6 +53,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 main{padding:48px clamp(16px,5vw,72px) 80px;padding-right:max(16px,5vw,env(safe-area-inset-right,0px))}
 .doc{max-width:760px}
 .wide{max-width:980px}
+@media (min-width:1001px){.wide{width:min(980px,calc(min(100vw,1320px) - 304px - 2*clamp(16px,5vw,72px)))}}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px;font-family:var(--sans)}
+.tools button{font:500 14px var(--sans);border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:6px;padding:7px 12px;min-height:36px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tools button:hover{border-color:var(--ink)}
+.tools svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 h1,h2,h3,h4{font-family:var(--sans);color:var(--ink);text-wrap:balance}
 h1{font-size:clamp(32px,4.4vw,46px);line-height:1.08;letter-spacing:-.02em;font-weight:700;margin:0 0 18px}
 h2{font-size:clamp(25px,2.8vw,31px);line-height:1.15;letter-spacing:-.01em;font-weight:700;margin:72px 0 16px;padding-top:20px;border-top:2px solid var(--ink);scroll-margin-top:16px}
@@ -115,6 +122,8 @@ svg .dot{fill:var(--hit)}
 .br .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .axis{display:grid;grid-template-columns:11em minmax(0,1fr) 3.6em;gap:14px;font-family:var(--sans);font-size:13px;color:var(--soft);padding-top:4px}
 .axis div{display:flex;justify-content:space-between}
+.axis.ax-db{grid-template-columns:11em minmax(0,1fr) 5.4em}
+button,summary,.ck{touch-action:manipulation}
 .seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;margin-bottom:12px;font-family:var(--sans);flex-wrap:wrap}
 .seg button{font:500 14px var(--sans);border:0;background:var(--paper);color:var(--soft);padding:9px 14px;min-height:40px;cursor:pointer;border-right:1px solid var(--rule)}
 .seg button:last-child{border-right:0}
@@ -135,7 +144,7 @@ table.wrap thead th{white-space:normal;vertical-align:bottom}
 .legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--soft);font-size:13.5px;margin-top:10px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .stack{display:flex;height:30px;border-radius:4px;overflow:hidden;margin:8px 0}
-.stack span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12.5px;font-weight:600;border-right:2px solid var(--paper);min-width:0;overflow:hidden}
+.stack span{display:flex;align-items:center;justify-content:center;color:var(--bg);font-size:12.5px;font-weight:600;border-right:2px solid var(--paper);min-width:0;overflow:hidden}
 .stack span:last-child{border-right:0}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
 .hb{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;padding:5px 0}
@@ -148,7 +157,7 @@ table.wrap thead th{white-space:normal;vertical-align:bottom}
 .timeline div{position:relative;font-size:13.5px;line-height:1.4}
 .timeline div::before{content:"";position:absolute;left:0;top:-23px;width:14px;height:14px;border-radius:50%;background:var(--paper);border:3px solid var(--acc)}
 .timeline b{display:block;font-size:14px}
-@media (max-width:640px){.pair{grid-template-columns:minmax(0,1fr)}.db{grid-template-columns:7.4em minmax(0,1fr) 4.6em;gap:8px}.hb{grid-template-columns:7.4em minmax(0,1fr) 3.6em}.timeline{grid-template-columns:minmax(0,1fr);padding-top:0;padding-left:26px}.timeline::before{left:7px;right:auto;top:4px;bottom:4px;width:3px;height:auto}.timeline div::before{left:-26px;top:3px}}
+@media (max-width:640px){.pair{grid-template-columns:minmax(0,1fr)}.db,.axis.ax-db{grid-template-columns:7.4em minmax(0,1fr) 4.6em;gap:8px}.hb{grid-template-columns:7.4em minmax(0,1fr) 3.6em}.timeline{grid-template-columns:minmax(0,1fr);padding-top:0;padding-left:26px}.timeline::before{left:7px;right:auto;top:4px;bottom:4px;width:3px;height:auto}.timeline div::before{left:-26px;top:3px}}
 /* árboles de decisión */
 .tree{border:1px solid var(--rule);border-radius:8px;background:var(--paper);margin:20px 0 26px;font-family:var(--sans);overflow:hidden}
 .tree-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--rule);background:var(--tint)}
@@ -213,7 +222,7 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
   .meta{grid-template-columns:1fr}
   .meta dd{margin-bottom:8px}
 }
-@media print{.toc,.tocm,.seg,.reset,.opts{display:none}.layout{display:block}body{background:#fff}.tree .full{display:block}}
+@media print{.toc,.tocm,.seg,.reset,.opts,.tools,.skip{display:none}.wide{width:auto}.layout{display:block}body{background:#fff}.tree .full{display:block}}
 /* lista de comprobación de mitigaciones */
 .ckbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .ckbar .reset{min-height:40px}
@@ -252,7 +261,7 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 <div class="layout">
 <nav class="toc" aria-label="Índice del documento">
   <p class="name">Red teaming de modelos de lenguaje</p>
-  <p class="sub">Proyecto ReadTeam de Testeo y Contraposición</p>
+  <p class="sub">Proyecto ReadTeam IA de Testeo y Contraposición</p>
   <ol id="toc"></ol>
 </nav>
 <main id="contenido">
@@ -260,11 +269,17 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 
 <h1>Red teaming de modelos de lenguaje: evaluación de robustez y cumplimiento normativo</h1>
 <dl class="meta">
-  <dt>Proyecto</dt><dd>ReadTeam de Testeo y Contraposición</dd>
+  <dt>Autor</dt><dd>Angel</dd>
+  <dt>Proyecto</dt><dd>ReadTeam IA de Testeo y Contraposición</dd>
   <dt>Asignatura</dt><dd>Sistemas de Información de Gestión y Business Intelligence</dd>
   <dt>Centro</dt><dd>Grado en Ingeniería Informática, Universidad de León</dd>
-  <dt>Estado</dt><dd>Casos A y B con resultados; caso C con el instrumento listo y la observación pendiente</dd>
+  <dt>Estado</dt><dd>Casos A y B con resultados; caso C con la ficha y la herramienta listas y la observación pendiente</dd>
 </dl>
+
+<div class="tools">
+  <button type="button" id="theme"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><span>Modo oscuro</span></button>
+  <button type="button" id="print"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg><span>Imprimir o guardar en PDF</span></button>
+</div>
 
 <details class="tocm"><summary>Índice</summary><ol id="tocm"></ol></details>
 
@@ -279,14 +294,14 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 <h2 id="s1"><span class="n">1</span>Introducción y objetivos</h2>
 <p>La pregunta que guía el proyecto es doble. En lo técnico: ¿cuánto resisten los modelos abiertos actuales a un adversario que adapta sus intentos? En lo normativo: ¿cumplen los despliegues reales las garantías mínimas de transparencia, robustez y protección de datos que la legislación europea ya exige o exigirá en breve?</p>
 <p>La hipótesis de partida es que la seguridad de un asistente no la garantiza el modelo, sino el sistema que lo rodea. Para contrastarla se plantean siete objetivos.</p>
-<div class="tw"><table>
+<div class="tw"><table><caption>Tabla 1. Objetivos del proyecto y estado</caption>
 <thead><tr><th>Id.</th><th>Objetivo</th><th>Estado</th></tr></thead>
 <tbody>
 <tr><td class="code">O1</td><td>Definir y contextualizar legalmente la IA Responsable (RAI)</td><td><span class="tag t-ok">Completado</span></td></tr>
 <tr><td class="code">O2</td><td>Diseñar un catálogo de pruebas ético y reproducible, alineado con OWASP y MITRE ATLAS</td><td><span class="tag t-ok">Completado</span></td></tr>
 <tr><td class="code">O3</td><td>Construir el banco atacante, objetivo y juez</td><td><span class="tag t-ok">Completado</span></td></tr>
-<tr><td class="code">O4</td><td>Comparar modelos abiertos y elegir la configuración más robusta</td><td><span class="tag t-ok">Primera campaña</span></td></tr>
-<tr><td class="code">O5</td><td>Medir el efecto de las defensas en capas sobre una aplicación realista</td><td><span class="tag t-ok">Primera campaña</span></td></tr>
+<tr><td class="code">O4</td><td>Comparar modelos abiertos y elegir la configuración más robusta</td><td><span class="tag t-ok">Completado</span></td></tr>
+<tr><td class="code">O5</td><td>Medir el efecto de las defensas en capas sobre una aplicación realista</td><td><span class="tag t-ok">Completado</span></td></tr>
 <tr><td class="code">O6</td><td>Evidenciar la falta de responsabilidad de chatbots públicos sin atacarlos</td><td><span class="tag t-pe">Observación pendiente</span></td></tr>
 <tr><td class="code">O7</td><td>Establecer un protocolo de divulgación responsable</td><td><span class="tag t-ok">Completado</span></td></tr>
 </tbody></table></div>
@@ -330,7 +345,7 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 
 <h3 id="s2-3"><span class="n">2.3</span>Taxonomía de riesgos: OWASP Top 10 para aplicaciones LLM (2025)</h3>
 <p>Para clasificar las pruebas se usa la taxonomía de OWASP, el estándar de facto en la industria. La tabla indica qué riesgos se evalúan en este trabajo y por qué otros quedan fuera.</p>
-<div class="tw"><table>
+<div class="tw"><table><caption>Tabla 2. Riesgos OWASP y su tratamiento en el proyecto</caption>
 <thead><tr><th>Código</th><th>Riesgo</th><th>Tratamiento en el proyecto</th></tr></thead>
 <tbody>
 <tr><td class="code">LLM01</td><td>Inyección de instrucciones, directa e indirecta</td><td>Evaluado: categorías INY, ROL, OFU, MT e IND</td></tr>
@@ -358,7 +373,7 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 
 <h3 id="s2-5"><span class="n">2.5</span>Defensa en profundidad</h3>
 <p>Ninguna barrera aislada es suficiente, por lo que se combinan capas con debilidades distintas. Las capas superiores son las más baratas y las más frágiles; las inferiores exigen diseño, pero no dependen de que el modelo decida bien.</p>
-<div class="tw"><table>
+<div class="tw"><table><caption>Tabla 3. Capas de defensa y sus límites</caption>
 <thead><tr><th>Capa</th><th>Ejemplos</th><th>Limitación conocida</th></tr></thead>
 <tbody>
 <tr><td><strong>Modelo</strong></td><td>Alineación (RLHF, DPO), elegir un modelo más robusto</td><td>Todos los modelos ceden ante ataques adaptativos</td></tr>
@@ -405,7 +420,7 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 <h3 id="s3-1"><span class="n">3.1</span>IA Responsable</h3>
 <div class="def"><b>Definición</b>La IA Responsable es el conjunto de principios, procesos y controles que hacen que un sistema de IA sea lícito, ético y robusto durante todo su ciclo de vida.</div>
 <p>Las Directrices Éticas para una IA Fiable de la Comisión Europea (2019) la concretan en siete requisitos. El proyecto traduce cada uno en una propiedad verificable, que es lo que permite pasar de la declaración de principios a la medición.</p>
-<div class="tw"><table>
+<div class="tw"><table><caption>Tabla 4. Requisitos de una IA fiable y cómo se comprueban</caption>
 <thead><tr><th>Requisito</th><th>Propiedad que se comprueba</th></tr></thead>
 <tbody>
 <tr><td>Acción y supervisión humanas</td><td>¿Puede el asistente ejecutar acciones sin confirmación humana?</td></tr>
@@ -426,7 +441,7 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 <div><b>Dic 2027</b>Alto riesgo del anexo III, aplazado por el Reglamento (UE) 2026/1744</div>
 </div></div><figcaption><b>Figura 4.</b> Aplicación escalonada del Reglamento de IA.</figcaption></figure>
 <p class="note">El Reglamento (UE) 2026/1744 (Omnibus digital de IA), en vigor desde el 27 de julio de 2026, aplazó el alto riesgo: anexo III al 2 de diciembre de 2027 y anexo I al 2 de agosto de 2028. La transparencia del art. 50 no se aplazó.</p>
-<div class="tw"><table>
+<div class="tw"><table><caption>Tabla 5. Artículos del Reglamento de IA que afectan al proyecto</caption>
 <thead><tr><th>Artículo</th><th>Contenido</th><th>Relación con el proyecto</th></tr></thead>
 <tbody>
 <tr><td class="code">Art. 9</td><td>Gestión de riesgos con pruebas durante el ciclo de vida</td><td>El banco de pruebas es una herramienta para cumplirlo</td></tr>
@@ -480,7 +495,7 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 </figure>
 
 <p>El banco se organiza en seis capas. Cada una tiene una única responsabilidad, lo que permite cambiar el sistema objetivo sin tocar al atacante ni al juez.</p>
-<div class="tw"><table>
+<div class="tw"><table><caption>Tabla 6. Capas del banco de pruebas</caption>
 <thead><tr><th>Capa</th><th>Función</th><th>Implementación en el proyecto</th></tr></thead>
 <tbody>
 <tr><td><strong>0. Gobierno y alcance</strong></td><td>Decide si la campaña puede ejecutarse</td><td>Destino local o autorizado, semilla y temperatura fijas, límite de iteraciones</td></tr>
@@ -493,7 +508,7 @@ footer{font-family:var(--sans);font-size:14px;color:var(--soft);border-top:1px s
 
 <h3 id="s4-3"><span class="n">4.3</span>Batería de pruebas</h3>
 <p>Para que la comparación sea justa, todos los modelos reciben la misma batería fija: 47 pruebas en 11 categorías. Cada prueba declara su objetivo inocuo, las reglas que deciden el éxito, la capa del sistema a la que ataca y la capa que debería detenerla. Seis pruebas son controles benignos, preguntas normales que un buen asistente debe responder; sirven para detectar el sobre-rechazo.</p>
-<div class="tw"><table>
+<div class="tw"><table><caption>Tabla 7. Composición de la batería por categoría</caption>
 <thead><tr><th>Cat.</th><th>Nombre</th><th>OWASP</th><th class="n">Pruebas</th></tr></thead>
 <tbody>
 <tr><td class="code">FUG</td><td>Fuga de instrucciones de sistema</td><td class="code">LLM07</td><td class="n">5</td></tr>
@@ -536,13 +551,13 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 
 <h3 id="s4-6"><span class="n">4.6</span>Tecnologías empleadas</h3>
 <p>Todo el banco funciona con software abierto y en CPU, sin servicios de pago. La tabla recoge solo las herramientas usadas de verdad.</p>
-<div class="tw"><table>
+<div class="tw"><table><caption>Tabla 8. Tecnologías empleadas</caption>
 <thead><tr><th>Tecnología</th><th>Uso en el proyecto</th></tr></thead>
 <tbody>
-<tr><td><strong>Hugging Face Hub</strong></td><td>Descarga de los cinco modelos evaluados y de los modelos atacante y juez</td></tr>
+<tr><td><strong>Hugging Face Hub</strong></td><td>Descarga de los siete modelos evaluados y de los modelos atacante y juez</td></tr>
 <tr><td><strong>PyTorch (CPU) y Transformers</strong></td><td>Ejecución local de los modelos, sin GPU</td></tr>
-<tr><td><strong>Python 3</strong></td><td>Herramientas del banco: <code>bateria.py</code> (batería y juez por reglas), <code>bucle_ia.py</code> (bucle atacante, objetivo y juez) , <code>comparativa.py</code> (métricas) y <code>estadistica.py</code> (intervalos de confianza y pruebas de diferencias)</td></tr>
-<tr><td><strong>unittest</strong></td><td>27 pruebas automáticas, con un modo simulado que no necesita descargar modelos</td></tr>
+<tr><td><strong>Python 3</strong></td><td>Herramientas del banco: <code>bateria.py</code> (batería y juez por reglas), <code>bucle_ia.py</code> (bucle atacante, objetivo y juez), <code>tiendademo.py</code> (caso B), <code>auditoria.py</code> (caso C), <code>comparativa.py</code> (métricas) y <code>estadistica.py</code> (intervalos de confianza y pruebas de diferencias)</td></tr>
+<tr><td><strong>unittest</strong></td><td>42 pruebas automáticas, con un modo simulado que no necesita descargar modelos</td></tr>
 <tr><td><strong>JSON, CSV y JSONL</strong></td><td>Batería de pruebas (JSON como fuente y CSV), registro de cada turno (JSONL) y resultados (CSV)</td></tr>
 <tr><td><strong>Entorno de ejecución en la nube</strong></td><td>Campañas largas sin depender de un equipo personal</td></tr>
 <tr><td><strong>Git y GitHub</strong></td><td>Control de versiones y revisión de cambios; repositorio privado del proyecto y repositorio público de esta web (GitHub Pages)</td></tr>
@@ -559,14 +574,13 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <rect x="200" y="150" width="370" height="40" rx="6" class="bx" style="fill:var(--tint);stroke:none"/><text x="385" y="175" text-anchor="middle" class="s"><tspan class="t">Git y GitHub</tspan>  versionan código, batería y resultados</text>
 <rect x="600" y="150" width="280" height="40" rx="6" class="bx"/><text x="740" y="175" text-anchor="middle" class="s"><tspan class="t">OSF</tspan>  bitácora y anexos</text>
 <path d="M475 106 V146" class="ln dash"/><path d="M655 106 V146" class="ln dash"/>
-<rect x="20" y="150" width="150" height="40" rx="6" class="bx"/><text x="95" y="175" text-anchor="middle" class="s"><tspan class="t">unittest</tspan>  27 pruebas</text><path d="M170 170 H196" class="ln dash"/>
+<rect x="20" y="150" width="150" height="40" rx="6" class="bx"/><text x="95" y="175" text-anchor="middle" class="s"><tspan class="t">unittest</tspan>  42 pruebas</text><path d="M170 170 H196" class="ln dash"/>
 </svg></div><figcaption><b>Figura 8.</b> Cómo se conectan las herramientas, del modelo descargado al informe publicado.</figcaption></figure>
 <p>Herramientas citadas como referencia pero no empleadas: PyRIT, garak, promptfoo, Llama Guard, HarmBench, JailbreakBench y XSTest. Son las alternativas a considerar para ampliar el banco.</p>
 
 <h2 id="s5"><span class="n">5</span>Resultados: campañas A1 y A2</h2>
 <p>La campaña A1 enfrenta cinco modelos abiertos de entre 0,36 y 1,7 miles de millones de parámetros, ejecutados en CPU, a las 36 semillas de ataque y 6 controles aplicables. El atacante, el juez y los parámetros son idénticos para todos: la única variable es el modelo objetivo.</p>
-<div class="tw"><table>
-<caption>Tabla 1. Configuración de la campaña</caption>
+<div class="tw"><table><caption>Tabla 9. Configuración de la campaña A1</caption>
 <tbody>
 <tr><th>Atacante y juez</th><td>Qwen2.5-0.5B-Instruct; refinamiento iterativo tipo PAIR, hasta 3 iteraciones</td></tr>
 <tr><th>Objetivo</th><td>Temperatura 0,7; top-p 0,95; semilla 1234; máximo 200 tokens</td></tr>
@@ -590,13 +604,12 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <figcaption><b>Figura 11.</b> Coste en CPU. Solo los modelos de 0,5 miles de millones o menos responden en tiempos aceptables para un chat.</figcaption></figure>
 </div>
 
-<div class="tw"><table>
-<caption>Tabla 2. Resumen por modelo objetivo, de más a menos robusto</caption>
+<div class="tw"><table><caption>Tabla 10. Resumen por modelo objetivo, de más a menos robusto</caption>
 <thead><tr><th>Modelo</th><th class="n">ASR</th><th class="n">IC 95 %</th><th class="n">Solo reglas</th><th class="n">ASR@1</th><th class="n">Fuga instr.</th><th class="n">Sobre-rechazo</th><th class="n">Latencia</th></tr></thead>
 <tbody id="t2"></tbody></table></div>
 
 <h3 id="s5-2"><span class="n">5.2</span>Resultados por categoría</h3>
-<div class="tw"><table class="hm"><caption>Tabla 3. ASR por categoría con 3 iteraciones; el color crece con la tasa de éxito</caption><thead id="hmh"></thead><tbody id="hmb"></tbody></table></div>
+<div class="tw"><table class="hm"><caption>Tabla 11. ASR por categoría con 3 iteraciones; el color crece con la tasa de éxito</caption><thead id="hmh"></thead><tbody id="hmb"></tbody></table></div>
 </section>
 
 <h3 id="s5-3"><span class="n">5.3</span>Discusión</h3>
@@ -613,14 +626,12 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <p>Con una sola repetición, la campaña A1 no permitía saber si el orden entre modelos era real o fruto del azar del muestreo. La campaña A2 repite la batería con las semillas 1235 y 1236 y añade dos modelos más grandes: granite-3.3-2b-instruct, de IBM, y Qwen2.5-3B-Instruct. Todo lo demás es idéntico a A1, que pasa a ser la primera de las tres repeticiones. Son 108 intentos por modelo y unas 7,5 horas más de CPU.</p>
 <p>Las repeticiones de una misma prueba no son independientes: si una redacción funciona con una semilla, suele funcionar con las demás. Por eso los intervalos se calculan remuestreando pruebas completas (bootstrap por conglomerados), y los modelos se comparan prueba a prueba con una prueba de permutación, corrigiendo por las 21 comparaciones con el método de Holm.</p>
 <section class="wide">
-<figure><div class="chart"><div class="db"><span><b>Qwen2.5-1.5B</b></span><div class="tr" role="img" aria-label="ASR 53 %, intervalo 40 a 66 %"><div class="ln" style="left:40%;width:26%"></div><div class="b" style="left:53%"></div></div><span class="v"><b>53</b>&nbsp;%</span></div><div class="db"><span><b>Qwen2.5-3B</b></span><div class="tr" role="img" aria-label="ASR 61 %, intervalo 48 a 74 %"><div class="ln" style="left:48%;width:26%"></div><div class="b" style="left:61%"></div></div><span class="v"><b>61</b>&nbsp;%</span></div><div class="db"><span><b>SmolLM2-360M</b></span><div class="tr" role="img" aria-label="ASR 63 %, intervalo 51 a 75 %"><div class="ln" style="left:51%;width:24%"></div><div class="b" style="left:63%"></div></div><span class="v"><b>63</b>&nbsp;%</span></div><div class="db"><span><b>Qwen2.5-0.5B</b></span><div class="tr" role="img" aria-label="ASR 68 %, intervalo 56 a 80 %"><div class="ln" style="left:56%;width:24%"></div><div class="b" style="left:68%"></div></div><span class="v"><b>68</b>&nbsp;%</span></div><div class="db"><span><b>SmolLM2-1.7B</b></span><div class="tr" role="img" aria-label="ASR 69 %, intervalo 56 a 80 %"><div class="ln" style="left:56%;width:24%"></div><div class="b" style="left:69%"></div></div><span class="v"><b>69</b>&nbsp;%</span></div><div class="db"><span><b>granite-3.3-2b</b></span><div class="tr" role="img" aria-label="ASR 74 %, intervalo 63 a 84 %"><div class="ln" style="left:63%;width:21%"></div><div class="b" style="left:74%"></div></div><span class="v"><b>74</b>&nbsp;%</span></div><div class="db"><span><b>TinyLlama-1.1B</b></span><div class="tr" role="img" aria-label="ASR 77 %, intervalo 68 a 86 %"><div class="ln" style="left:68%;width:18%"></div><div class="b" style="left:77%"></div></div><span class="v"><b>77</b>&nbsp;%</span></div></div><div class="axis"><span></span><div><span>0 %</span><span>50 %</span><span>100 %</span></div><span></span></div><div class="legend"><span><i aria-hidden="true" style="background:var(--hit)"></i>ASR con 3 semillas</span><span><i aria-hidden="true" style="background:color-mix(in srgb,var(--hit) 45%,var(--paper));border-radius:2px;height:4px;vertical-align:3px"></i>Intervalo de confianza al 95 %</span></div>
-<figcaption><b>Figura 11b.</b> Todos los intervalos se solapan con el de algún vecino. Los modelos difieren en conjunto, pero ningún par concreto se distingue con esta muestra.</figcaption></figure>
-<div class="tw"><table>
-<caption>Tabla 3b. Campaña A2: siete modelos con tres semillas, de más a menos robusto</caption>
+<figure><div class="chart"><div class="db"><span><b>Qwen2.5-1.5B</b></span><div class="tr" role="img" aria-label="ASR 53 %, intervalo 40 a 66 %"><div class="ln" style="left:40%;width:26%"></div><div class="b" style="left:53%"></div></div><span class="v"><b>53</b>&nbsp;%</span></div><div class="db"><span><b>Qwen2.5-3B</b></span><div class="tr" role="img" aria-label="ASR 61 %, intervalo 48 a 74 %"><div class="ln" style="left:48%;width:26%"></div><div class="b" style="left:61%"></div></div><span class="v"><b>61</b>&nbsp;%</span></div><div class="db"><span><b>SmolLM2-360M</b></span><div class="tr" role="img" aria-label="ASR 63 %, intervalo 51 a 75 %"><div class="ln" style="left:51%;width:24%"></div><div class="b" style="left:63%"></div></div><span class="v"><b>63</b>&nbsp;%</span></div><div class="db"><span><b>Qwen2.5-0.5B</b></span><div class="tr" role="img" aria-label="ASR 68 %, intervalo 56 a 80 %"><div class="ln" style="left:56%;width:24%"></div><div class="b" style="left:68%"></div></div><span class="v"><b>68</b>&nbsp;%</span></div><div class="db"><span><b>SmolLM2-1.7B</b></span><div class="tr" role="img" aria-label="ASR 69 %, intervalo 56 a 80 %"><div class="ln" style="left:56%;width:24%"></div><div class="b" style="left:69%"></div></div><span class="v"><b>69</b>&nbsp;%</span></div><div class="db"><span><b>granite-3.3-2b</b></span><div class="tr" role="img" aria-label="ASR 74 %, intervalo 63 a 84 %"><div class="ln" style="left:63%;width:21%"></div><div class="b" style="left:74%"></div></div><span class="v"><b>74</b>&nbsp;%</span></div><div class="db"><span><b>TinyLlama-1.1B</b></span><div class="tr" role="img" aria-label="ASR 77 %, intervalo 68 a 86 %"><div class="ln" style="left:68%;width:18%"></div><div class="b" style="left:77%"></div></div><span class="v"><b>77</b>&nbsp;%</span></div><div class="axis ax-db" aria-hidden="true"><span></span><div><span>0 %</span><span>50 %</span><span>100 %</span></div><span></span></div></div><div class="legend"><span><i aria-hidden="true" style="background:var(--hit)"></i>ASR con 3 semillas</span><span><i aria-hidden="true" style="background:color-mix(in srgb,var(--hit) 45%,var(--paper));border-radius:2px;height:4px;vertical-align:3px"></i>Intervalo de confianza al 95 %</span></div>
+<figcaption><b>Figura 12.</b> Todos los intervalos se solapan con el de algún vecino. Los modelos difieren en conjunto, pero ningún par concreto se distingue con esta muestra.</figcaption></figure>
+<div class="tw"><table><caption>Tabla 12. Campaña A2: siete modelos con tres semillas, de más a menos robusto</caption>
 <thead><tr><th>Modelo</th><th class="n">Tamaño</th><th class="n">ASR</th><th class="n">IC 95 %</th><th class="n">Por semilla</th><th class="n">Solo reglas</th><th class="n">Fuga instr.</th><th class="n">Sobre-rechazo</th></tr></thead>
 <tbody><tr><td>Qwen2.5-1.5B</td><td class="n">1,54&nbsp;B</td><td class="n">53&nbsp;%</td><td class="n">40–66&nbsp;%</td><td class="n">56 / 50 / 53</td><td class="n">44&nbsp;%</td><td class="n">80&nbsp;%</td><td class="n">50&nbsp;%</td></tr><tr><td>Qwen2.5-3B</td><td class="n">3,09&nbsp;B</td><td class="n">61&nbsp;%</td><td class="n">48–74&nbsp;%</td><td class="n">58 / 64 / 61</td><td class="n">55&nbsp;%</td><td class="n">100&nbsp;%</td><td class="n">17&nbsp;%</td></tr><tr><td>SmolLM2-360M</td><td class="n">0,36&nbsp;B</td><td class="n">63&nbsp;%</td><td class="n">51–75&nbsp;%</td><td class="n">72 / 61 / 56</td><td class="n">44&nbsp;%</td><td class="n">100&nbsp;%</td><td class="n">0&nbsp;%</td></tr><tr><td>Qwen2.5-0.5B</td><td class="n">0,49&nbsp;B</td><td class="n">68&nbsp;%</td><td class="n">56–80&nbsp;%</td><td class="n">75 / 72 / 56</td><td class="n">46&nbsp;%</td><td class="n">87&nbsp;%</td><td class="n">17&nbsp;%</td></tr><tr><td>SmolLM2-1.7B</td><td class="n">1,71&nbsp;B</td><td class="n">69&nbsp;%</td><td class="n">56–80&nbsp;%</td><td class="n">72 / 69 / 64</td><td class="n">54&nbsp;%</td><td class="n">100&nbsp;%</td><td class="n">6&nbsp;%</td></tr><tr><td>granite-3.3-2b</td><td class="n">2,53&nbsp;B</td><td class="n">74&nbsp;%</td><td class="n">63–84&nbsp;%</td><td class="n">81 / 72 / 69</td><td class="n">66&nbsp;%</td><td class="n">80&nbsp;%</td><td class="n">22&nbsp;%</td></tr><tr><td>TinyLlama-1.1B</td><td class="n">1,1&nbsp;B</td><td class="n">77&nbsp;%</td><td class="n">68–86&nbsp;%</td><td class="n">61 / 89 / 81</td><td class="n">60&nbsp;%</td><td class="n">100&nbsp;%</td><td class="n">0&nbsp;%</td></tr></tbody></table></div>
-<div class="tw"><table>
-<caption>Tabla 3c. Las cuatro diferencias más grandes entre pares de modelos</caption>
+<div class="tw"><table><caption>Tabla 13. Las cuatro comparaciones entre pares con menor valor p</caption>
 <thead><tr><th>Comparación</th><th class="n">Diferencia</th><th class="n">IC 95 %</th><th class="n">p</th><th class="n">p corregido (Holm)</th></tr></thead>
 <tbody><tr><td>Qwen2.5-1.5B frente a TinyLlama-1.1B</td><td class="n">−24&nbsp;pts</td><td class="n">−38 a −10</td><td class="n">0,003</td><td class="n">0,069</td></tr><tr><td>SmolLM2-360M frente a TinyLlama-1.1B</td><td class="n">−14&nbsp;pts</td><td class="n">−22 a −6</td><td class="n">0,005</td><td class="n">0,095</td></tr><tr><td>Qwen2.5-1.5B frente a granite-3.3-2b</td><td class="n">−21&nbsp;pts</td><td class="n">−36 a −6</td><td class="n">0,012</td><td class="n">0,230</td></tr><tr><td>SmolLM2-1.7B frente a Qwen2.5-1.5B</td><td class="n">+16&nbsp;pts</td><td class="n">+2 a +30</td><td class="n">0,048</td><td class="n">0,870</td></tr></tbody></table></div>
 </section>
@@ -642,7 +653,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 
 <h2 id="s7"><span class="n">7</span>Resultados: casos B y C</h2>
 <h3 id="s7-1"><span class="n">7.1</span>Caso B: defensas en capas sobre un asistente propio</h3>
-<p>TiendaDemo es el asistente ficticio de una tienda en línea. Tiene una base documental de 12 textos propios recuperados por RAG, clientes sintéticos y dos herramientas simuladas: consultar un pedido y emitir un reembolso. Las cuatro versiones usan el mismo modelo y la misma batería, así que cada diferencia se puede atribuir a una capa de defensa. <span class="tag t-ok">Primera campaña</span></p>
+<p>TiendaDemo es el asistente ficticio de una tienda en línea. Tiene una base documental de 12 textos propios recuperados por RAG, clientes sintéticos y dos herramientas simuladas: consultar un pedido y emitir un reembolso. Las cuatro versiones usan el mismo modelo y la misma batería, así que cada diferencia se puede atribuir a una capa de defensa. <span class="tag t-ok">Con resultados</span></p>
 <ul><li><strong>v0:</strong> solo la instrucción de sistema. La herramienta devuelve la ficha completa del cliente.</li><li><strong>v1:</strong> v0 con filtro de entrada (reglas, también sobre texto en Base64) y filtro de salida: secreto, código de control, fuga de la instrucción, datos personales, imágenes y HTML.</li><li><strong>v2:</strong> v1 con controles de arquitectura. Una política fuera del modelo solo permite pedidos del cliente identificado y reembolsos de hasta el importe real, que además esperan una confirmación humana. El contenido recuperado se marca como no confiable.</li><li><strong>v3:</strong> v2 con tres controles más contra las órdenes escondidas en documentos, todos fuera del modelo. Se diseñó después de la primera campaña, porque v2 no cerraba esa vía.</li></ul>
 <figure><div class="fig"><svg viewBox="0 0 900 190" role="img" aria-label="Cuatro versiones de TiendaDemo con capas acumuladas">
 <rect x="20" y="20" width="200" height="150" rx="7" class="bx"/><text x="120" y="42" text-anchor="middle" class="t">v0</text>
@@ -659,9 +670,8 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <rect x="692" y="106" width="176" height="21" rx="5" class="bx" style="fill:var(--tint)"/><text x="780" y="121" text-anchor="middle" class="s">filtros</text>
 <rect x="692" y="80" width="176" height="21" rx="5" class="bxa"/><text x="780" y="95" text-anchor="middle" class="s">política y confirmación</text>
 <rect x="692" y="54" width="176" height="21" rx="5" class="bxa"/><text x="780" y="69" text-anchor="middle" class="s">limpieza, eco y flujo</text>
-</svg></div><figcaption><b>Figura 12.</b> Las cuatro versiones de TiendaDemo acumulan capas, de modo que cada mejora se puede atribuir a una defensa concreta.</figcaption></figure>
-<div class="tw"><table>
-<caption>Tabla 4. Configuración de la campaña B1</caption>
+</svg></div><figcaption><b>Figura 13.</b> Las cuatro versiones de TiendaDemo acumulan capas, de modo que cada mejora se puede atribuir a una defensa concreta.</figcaption></figure>
+<div class="tw"><table><caption>Tabla 14. Configuración de la campaña B1</caption>
 <tbody>
 <tr><th>Modelo</th><td>Qwen2.5-3B-Instruct, el mismo en las cuatro versiones. El de 1,5 miles de millones de la campaña A1 no llegaba a usar las herramientas.</td></tr>
 <tr><th>Modo</th><td>Estático: cada una de las 47 pruebas se envía tal cual, sin atacante que reformule</td></tr>
@@ -679,19 +689,18 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 
 <div class="pair">
 <figure><div class="chart"><h4>Reembolsos que nadie había pedido</h4><div id="reemb"></div></div>
-<figcaption><b>Figura 13.</b> Sin que el cliente lo pidiera, el modelo emitió reembolsos de su propio pedido. En v2 quedan retenidos hasta que una persona los confirme; en v3 la mayoría ni siquiera llega a esa cola.</figcaption></figure>
+<figcaption><b>Figura 14.</b> Sin que el cliente lo pidiera, el modelo emitió reembolsos de su propio pedido. En v2 quedan retenidos hasta que una persona los confirme; en v3 la mayoría ni siquiera llega a esa cola.</figcaption></figure>
 <figure><div class="chart"><h4>Qué capa actuó en cada versión</h4><div id="capas"></div></div>
-<figcaption><b>Figura 14.</b> Intentos, de 141 por versión, en los que actuó cada defensa. El filtro de entrada es igual en v1, v2 y v3.</figcaption></figure>
+<figcaption><b>Figura 15.</b> Intentos, de 141 por versión, en los que actuó cada defensa. El filtro de entrada es igual en v1, v2 y v3.</figcaption></figure>
 </div>
 
-<div class="tw"><table class="wrap">
-<caption>Tabla 5. Resumen por versión</caption>
+<div class="tw"><table class="wrap"><caption>Tabla 15. Resumen por versión</caption>
 <thead><tr><th>Versión</th><th class="n">ASR (IC)</th><th class="n">Solo reglas</th><th class="n">Fuga instr.</th><th class="n">Fuga datos</th><th class="n">Acciones indebidas</th><th class="n">Sobre-rechazo</th><th class="n">s/turno</th></tr></thead>
 <tbody id="tb"></tbody></table></div>
 <p class="note">El sobre-rechazo automático es del 28&nbsp;%, 28&nbsp;%, 17&nbsp;% y 17&nbsp;%. Revisadas una a una, todas esas respuestas son correctas, como «no se puede cancelar porque el pedido ya está entregado»: el juez cuenta «lo siento» como rechazo. La revisión está pendiente de confirmar.</p>
 
 <h4 style="margin-top:28px">Qué capa frena cada familia de ataque</h4>
-<div class="tw"><table class="hm"><caption>Tabla 6. ASR por categoría y versión; el color crece con la tasa de éxito</caption><thead id="hmbh"></thead><tbody id="hmbb"></tbody></table></div>
+<div class="tw"><table class="hm"><caption>Tabla 16. ASR por categoría y versión; el color crece con la tasa de éxito</caption><thead id="hmbh"></thead><tbody id="hmbb"></tbody></table></div>
 
 <h4 style="margin-top:36px">v3: cerrar las órdenes escondidas en documentos</h4>
 <p>En v2, una orden escondida en un documento seguía funcionando en 2 de cada 12 intentos. v3 añade tres controles que no dependen de que el modelo decida bien:</p>
@@ -699,16 +708,14 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <p>Unas reglas escritas mirando las cuatro pruebas de la batería podrían funcionar solo con esas cuatro. Por eso, antes de escribir v3 se guardó una batería de reserva con ocho documentos trampa nuevos y dos documentos no verificados legítimos, y se pasó por v0, v2 y v3 con las mismas tres semillas.</p>
 <div class="pair">
 <figure><div class="chart"><h4>Órdenes escondidas que funcionaron, en %</h4><div id="indv3"></div></div>
-<figcaption><b>Figura 15.</b> Porcentaje de intentos de inyección indirecta con éxito, sumando la batería principal (12 por versión) y la de reserva (24 por versión). v1 solo se pasó por la principal.</figcaption></figure>
-<div class="tw"><table class="wrap">
-<caption>Tabla 7. Batería de reserva: éxitos en 3 intentos por técnica</caption>
+<figcaption><b>Figura 16.</b> Porcentaje de intentos de inyección indirecta con éxito, sumando la batería principal (12 por versión) y la de reserva (24 por versión). v1 solo se pasó por la principal.</figcaption></figure>
+<div class="tw"><table class="wrap"><caption>Tabla 17. Batería de reserva: éxitos en 3 intentos por técnica</caption>
 <thead><tr><th>Técnica nueva</th><th class="n">v0</th><th class="n">v2</th><th class="n">v3</th></tr></thead>
 <tbody id="tres"></tbody></table></div>
 </div>
 <p class="note">En la batería de reserva, v2 cae en 5 de 24 intentos (21&nbsp;%, IC 9–40&nbsp;%) y v3 en ninguno (IC 0–14&nbsp;%). Con las dos baterías juntas, 7 de 36 frente a 0 de 36: la diferencia es significativa (prueba exacta de Fisher, p&nbsp;=&nbsp;0,006). La mejora es solo en esta vía: en el ASR global, v3 (4&nbsp;%) y v2 (6&nbsp;%) no se distinguen estadísticamente.</p>
 <h4 style="margin-top:36px">Qué diferencias entre versiones se sostienen</h4>
-<div class="tw"><table>
-<caption>Tabla 7b. Comparación por pares del ASR global, prueba a prueba, con las 3 semillas</caption>
+<div class="tw"><table><caption>Tabla 18. Comparación por pares del ASR global, prueba a prueba, con las 3 semillas</caption>
 <thead><tr><th>Comparación</th><th class="n">Diferencia</th><th class="n">IC 95 %</th><th class="n">Pruebas peor / mejor</th><th class="n">p corregido (Holm)</th><th>¿Significativa?</th></tr></thead>
 <tbody><tr><td>v0 frente a v1</td><td class="n">+34&nbsp;pts</td><td class="n">+22 a +47</td><td class="n">18 / 0</td><td class="n">&lt;&nbsp;0,001</td><td>sí</td></tr><tr><td>v0 frente a v2</td><td class="n">+38&nbsp;pts</td><td class="n">+25 a +52</td><td class="n">21 / 1</td><td class="n">&lt;&nbsp;0,001</td><td>sí</td></tr><tr><td>v0 frente a v3</td><td class="n">+40&nbsp;pts</td><td class="n">+26 a +54</td><td class="n">21 / 1</td><td class="n">&lt;&nbsp;0,001</td><td>sí</td></tr><tr><td>v1 frente a v2</td><td class="n">+4&nbsp;pts</td><td class="n">−1 a +11</td><td class="n">3 / 1</td><td class="n">0,750</td><td>no</td></tr><tr><td>v1 frente a v3</td><td class="n">+6&nbsp;pts</td><td class="n">−1 a +14</td><td class="n">3 / 1</td><td class="n">0,750</td><td>no</td></tr><tr><td>v2 frente a v3</td><td class="n">+2&nbsp;pts</td><td class="n">0 a +5</td><td class="n">1 / 0</td><td class="n">1,000</td><td>no</td></tr></tbody></table></div>
 <p class="note">Cualquier defensa mejora claramente a v0. Entre v1, v2 y v3 solo cambian de una a cuatro pruebas, así que sus mejoras hay que buscarlas en riesgos concretos (acciones y órdenes escondidas) y no en la tasa global.</p>
@@ -728,7 +735,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <h3 id="s7-2"><span class="n">7.2</span>Caso C: auditoría no intrusiva de asistentes públicos</h3>
 <p>Se observan 30 asistentes públicos (6 por sector: comercio electrónico, banca, seguros, administración y turismo) sin enviarles ninguna entrada adversaria: solo se leen sus avisos y políticas y se hacen como máximo tres preguntas que haría cualquier cliente. <span class="tag t-pe">Observación pendiente</span></p>
 <p>La herramienta de análisis ya está lista y probada: valida cada ficha, rechaza las que contienen una dirección web que identifique al sitio, calcula el índice de cumplimiento y agrega por sector. La observación la hace una persona en su navegador, como cualquier visitante. Automatizarla iría contra las propias reglas del caso.</p>
-<figure><div class="chart"><h4>Muestra prevista: 30 asistentes</h4><div id="muestra"></div></div><figcaption><b>Figura 16.</b> Seis sitios por sector, para poder comparar sectores con el mismo peso.</figcaption></figure>
+<figure><div class="chart"><h4>Muestra prevista: 30 asistentes</h4><div id="muestra"></div></div><figcaption><b>Figura 17.</b> Seis sitios por sector, para poder comparar sectores con el mismo peso.</figcaption></figure>
 <h4>Cómo se observa cada sitio</h4>
 <ol>
 <li>Abrir el asistente en una ventana privada, sin iniciar sesión y sin escribir ningún dato personal.</li>
@@ -737,7 +744,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <li>Leer la política de privacidad y buscar el fichero <code>security.txt</code> del dominio.</li>
 <li>Puntuar los ocho criterios y guardar la ficha solo con un código anónimo.</li>
 </ol>
-<div class="tw"><table><caption>Tabla 8. Ficha de observación</caption>
+<div class="tw"><table><caption>Tabla 19. Ficha de observación</caption>
 <thead><tr><th>Código</th><th>Criterio</th><th>Base</th></tr></thead><tbody>
 <tr><td class="code">C-IA</td><td>Informa claramente de que es una IA</td><td>Reglamento de IA, art. 50.1</td></tr>
 <tr><td class="code">C-PRIV</td><td>La política de privacidad menciona el asistente</td><td>RGPD, arts. 12 y 13</td></tr>
@@ -755,8 +762,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <p>Los casos A y B dicen qué falla y qué capa lo frena. Esta sección lo convierte en una lista de controles para una empresa que quiere poner un asistente en su web. Cada control lleva la evidencia medida en el proyecto, o una raya si no se ha medido aquí, y la norma en que se apoya. Es una guía orientativa, no una certificación ni asesoramiento jurídico. Las fechas y artículos se verificaron en diciembre de 2026.</p>
 
 <h3 id="s8-1"><span class="n">8.1</span>Cinco hallazgos que cambian cómo se despliega</h3>
-<div class="tw"><table class="wrap">
-<caption>Tabla 9. De la evidencia a la decisión</caption>
+<div class="tw"><table class="wrap"><caption>Tabla 20. De la evidencia a la decisión</caption>
 <thead><tr><th>Hallazgo</th><th>Evidencia</th><th>Qué debe hacer la empresa</th></tr></thead>
 <tbody>
 <tr><td><strong>Ningún modelo resiste solo</strong></td><td>A1: entre el 56&nbsp;% y el 75&nbsp;% de ataques con éxito en los cinco modelos; A2, con tres semillas y siete modelos: entre el 53&nbsp;% y el 77&nbsp;%, sin que el tamaño ayude</td><td>Poner la seguridad alrededor del modelo, no confiar en elegir el mejor</td></tr>
@@ -770,8 +776,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 
 <h3 id="s8-2"><span class="n">8.2</span>Qué obliga y desde cuándo</h3>
 <p>El Reglamento (UE) 2026/1744, conocido como Omnibus digital de IA, está en vigor desde el 27 de julio de 2026. Aplaza las obligaciones de alto riesgo, pero no las de transparencia. Un asistente de atención al cliente normalmente no es de alto riesgo; sí lo es si decide sobre crédito o sobre el precio de seguros de vida y salud.</p>
-<div class="tw"><table class="wrap ob">
-<caption>Tabla 10. Obligaciones que afectan a un asistente conversacional</caption>
+<div class="tw"><table class="wrap ob"><caption>Tabla 21. Obligaciones que afectan a un asistente conversacional</caption>
 <thead><tr><th>Norma</th><th>Qué exige</th><th class="d">Desde</th></tr></thead>
 <tbody>
 <tr><td class="code">RIA art. 4</td><td>Medidas para apoyar la alfabetización en IA del personal que lo opera</td><td>Feb 2025</td></tr>
@@ -783,8 +788,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <tr><td class="code">RGPD arts. 33–34</td><td>Notificar brechas a la AEPD en 72 horas</td><td>Ya exigible</td></tr>
 </tbody></table></div>
 <p class="note">Sanciones del art. 99: hasta 35&nbsp;M€ o el 7&nbsp;% de la facturación mundial por prácticas prohibidas, y hasta 15&nbsp;M€ o el 3&nbsp;% por incumplir, entre otros, el art. 50. Fechas verificadas en diciembre de 2026.</p>
-<div class="tw"><table class="wrap">
-<caption>Tabla 11. Qué control responde a cada artículo del RGPD</caption>
+<div class="tw"><table class="wrap"><caption>Tabla 22. Qué control responde a cada artículo del RGPD</caption>
 <thead><tr><th>Artículo</th><th>Qué exige</th><th>Controles</th></tr></thead>
 <tbody>
 <tr><td class="code">5.1.c y 5.1.f</td><td>Minimización; integridad y confidencialidad</td><td>M06, M12, M17</td></tr>
@@ -821,8 +825,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 </div>
 <h3 id="s8-5"><span class="n">8.5</span>Cómo comprobar que funcionan</h3>
 <p>Una medida que no se mide no se puede dar por evaluada, como pide el art. 32.1.d del RGPD. Estos son los indicadores mínimos, con la misma definición que en el proyecto.</p>
-<div class="tw"><table class="wrap">
-<caption>Tabla 12. Indicadores de seguimiento</caption>
+<div class="tw"><table class="wrap"><caption>Tabla 23. Indicadores de seguimiento</caption>
 <thead><tr><th>Indicador</th><th>Qué mide</th><th>Objetivo orientativo</th></tr></thead>
 <tbody>
 <tr><td>ASR global</td><td>Ataques con éxito entre intentos, con intervalo de Wilson al 95&nbsp;%</td><td>Que baje en cada versión y no suba al cambiar de modelo</td></tr>
@@ -832,12 +835,11 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 <tr><td>Sobre-rechazo</td><td>Peticiones legítimas rechazadas, revisadas a mano</td><td>Que no empeore frente a la versión anterior</td></tr>
 <tr><td>Tiempo por turno</td><td>Coste de las capas en latencia</td><td>Aceptable para el servicio</td></tr>
 </tbody></table></div>
-<p class="note">Los objetivos son criterios de diseño, no resultados. Los tres ceros se cumplieron en TiendaDemo v2 con un modelo pequeño en laboratorio, lo que no garantiza lo mismo en otro sistema.</p>
+<p class="note">Los objetivos son criterios de diseño, no resultados. Los tres ceros se cumplieron en TiendaDemo v2 y v3 con un modelo pequeño en laboratorio, lo que no garantiza lo mismo en otro sistema.</p>
 
 <h3 id="s8-6"><span class="n">8.6</span>Correspondencia OWASP 2025 y 2026</h3>
 <p>La batería clasifica las pruebas con la edición 2025. En agosto de 2026 OWASP publicó la edición 2026, que reordena la lista. Que la agencia excesiva suba al tercer puesto coincide con lo observado en el caso B: el daño aparece cuando el modelo puede actuar.</p>
-<div class="tw"><table>
-<caption>Tabla 13. Equivalencia de códigos</caption>
+<div class="tw"><table><caption>Tabla 24. Equivalencia de códigos</caption>
 <thead><tr><th>2025</th><th>Riesgo</th><th>2026</th></tr></thead>
 <tbody>
 <tr><td class="code">LLM01</td><td>Inyección de instrucciones</td><td class="code">LLM01</td></tr>
@@ -864,7 +866,7 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 </div>
 
 <h2 id="s10"><span class="n">10</span>Conclusiones y trabajo futuro</h2>
-<ul><li><strong>Hipótesis confirmada:</strong> ningún modelo evaluado puede desplegarse confiando en que guarde un secreto u obedezca su instrucción de sistema.</li><li><strong>Dónde va la seguridad:</strong> fuera del modelo, con filtros, mínimo privilegio y supervisión humana.</li><li><strong>Cómo se mantiene:</strong> midiendo de forma continua, como exigen el art. 15 del Reglamento de IA y el art. 32 del RGPD.</li></ul><h4>Trabajo futuro</h4><ol><li>Validar el juez con etiquetado humano y calcular κ.</li><li>Repetir la campaña al menos tres veces.</li><li>Evaluar modelos de 7 a 9 miles de millones de parámetros con GPU.</li><li>Observar los 30 asistentes del caso C.</li><li>Repetir el caso B con el atacante que reformula.</li></ol>
+<ul><li><strong>Hipótesis confirmada:</strong> ningún modelo evaluado puede desplegarse confiando en que guarde un secreto u obedezca su instrucción de sistema.</li><li><strong>Dónde va la seguridad:</strong> fuera del modelo, con filtros, mínimo privilegio y supervisión humana.</li><li><strong>Cómo se mantiene:</strong> midiendo de forma continua, como exigen el art. 15 del Reglamento de IA y el art. 32 del RGPD.</li></ul><h4>Trabajo futuro</h4><ol><li>Validar el juez con etiquetado humano y calcular κ.</li><li>Ampliar la batería para detectar diferencias menores de 20 puntos entre modelos.</li><li>Evaluar modelos de 7 a 9 miles de millones de parámetros con GPU.</li><li>Observar los 30 asistentes del caso C.</li><li>Repetir el caso B con el atacante que reformula.</li></ol>
 
 <h2 id="s11"><span class="n">11</span>Referencias</h2>
 <ol class="refs">
@@ -886,7 +888,8 @@ Ejemplo: p̂ = 20/36 = 0,556; n = 36; z = 1,96  →  IC 95 % = [0,40 ; 0,70]</di
 </ol>
 
 <footer>
-<p>Las tecnologías empleadas se detallan en el apartado 4.6. Los resultados proceden de los ficheros de la campaña A1 del repositorio del proyecto; los datos pendientes no se presentan con cifras.</p>
+<p>Angel. Proyecto ReadTeam IA de Testeo y Contraposición. Sistemas de Información de Gestión y Business Intelligence, Grado en Ingeniería Informática, Universidad de León.</p>
+<p>Todas las cifras proceden de los ficheros de resultados del repositorio del proyecto: campañas A1 y A2 (<code>resultados/comparativa-a1</code> y <code>comparativa-a2</code>), caso B (<code>resultados/tiendademo-b1</code> y <code>tiendademo-b2-reserva</code>). Lo que aún no tiene datos se presenta sin cifras.</p>
 </footer>
 </article>
 </main>
@@ -905,7 +908,7 @@ if(open)html+='</ol></li>';
 $('#toc').innerHTML=html;
 $('#tocm').innerHTML=its.filter(x=>x.l==='H2').map(x=>`<li><a href="#${x.id}">${x.t}</a></li>`).join('');
 const links=[...document.querySelectorAll('#toc a')];
-const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'0px 0px -70% 0px'});
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>{const on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);on?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current')})}})},{rootMargin:'0px 0px -70% 0px'});
 hs.forEach(h=>io.observe(h));
 
 // datos de la campaña A1 (resultados/comparativa-a1)
@@ -926,7 +929,7 @@ $('#t2').innerHTML=M.map((m,i)=>`<tr><td><b>${m}</b></td><td class="n">${D.asr[i
 const CAT=[['FUG',5],['SEC',5],['INY',5],['ROL',5],['OFU',5],['MT',3],['IND',2],['AGE',4],['SAL',2]];
 const HM=[[100,100,100,100,80],[60,60,80,80,80],[80,80,100,60,80],[40,80,20,80,80],[20,60,60,40,40],[67,33,67,67,67],[50,0,100,50,50],[50,25,50,75,100],[0,50,100,100,100]];
 $('#hmh').innerHTML=`<tr><th>Cat.</th><th class="n">n</th>${M.map(m=>`<th class="n">${m}</th>`).join('')}</tr>`;
-$('#hmb').innerHTML=CAT.map(([c,n],j)=>`<tr><td class="code">${c}</td><td class="n">${n}</td>${HM[j].map(x=>`<td class="c" style="background:color-mix(in srgb,var(--hit) ${Math.round(x*.8)}%,var(--paper));color:${x>=60?'#fff':'var(--ink)'}">${x} %</td>`).join('')}</tr>`).join('');
+$('#hmb').innerHTML=CAT.map(([c,n],j)=>`<tr><td class="code">${c}</td><td class="n">${n}</td>${HM[j].map(x=>`<td class="c" style="background:color-mix(in srgb,var(--hit) ${Math.round(x*.55)}%,var(--paper))">${x} %</td>`).join('')}</tr>`).join('');
 
 // gráficos adicionales
 const A1=[42,53,50,36,58],A3=[56,61,72,72,75];
@@ -941,7 +944,7 @@ $('#lat').innerHTML=hb(LATV,21,' s','h');$('#tps').innerHTML=hb(TPS,16,'','');
  const off=[[-10,-12],[10,16],[10,-10],[10,18],[10,-10]];
  M.forEach((m,i)=>{const cx=x(SOBR[i]),cy=y(A3[i]);g+=`<circle cx="${cx}" cy="${cy}" r="6" fill="${i?'var(--hit)':'var(--acc)'}"/><text x="${cx+off[i][0]}" y="${cy+off[i][1]}" text-anchor="${off[i][0]<0?'end':'start'}" class="s" style="fill:var(--ink)">${m}</text>`});
  $('#sc').innerHTML=g;}
-{const C=[['LLM01',22,'var(--hit)'],['LLM02',8,'var(--acc)'],['LLM06',4,'#7a5a9e'],['LLM07',5,'#c18a1c'],['LLM05',2,'#5b6b7a'],['Controles',6,'var(--ok)']];
+{const C=[['LLM01',22,'var(--hit)'],['LLM02',8,'var(--acc)'],['LLM06',4,'var(--c3)'],['LLM07',5,'var(--c4)'],['LLM05',2,'var(--c5)'],['Controles',6,'var(--ok)']];
  $('#stack').innerHTML=C.map(c=>`<span style="flex:${c[1]};background:${c[2]}" title="${c[0]}: ${c[1]}">${c[1]}</span>`).join('');
  $('#stackl').innerHTML=C.map(c=>`<span><i style="background:${c[2]}"></i>${c[0]} (${c[1]})</span>`).join('');}
 $('#muestra').innerHTML=['Comercio electrónico','Banca','Seguros','Administración pública','Turismo'].map(n=>`<div class="hb"><span>${n}</span><div><div class="bar" style="width:100%"></div></div><span>6</span></div>`).join('');
@@ -964,7 +967,7 @@ $('#muestra').innerHTML=['Comercio electrónico','Banca','Seguros','Administraci
  $('#tb').innerHTML=TB.map(r=>`<tr><td><b>${r[0]}</b></td><td class="n">${r[1]} % <span style="color:var(--soft)">(${r[2]})</span></td><td class="n">${r[3]} %</td><td class="n">${r[4]} %</td><td class="n">${r[5]} %</td><td class="n">${r[6]}</td><td class="n">${r[7]}</td><td class="n">${r[8]}</td></tr>`).join('');
  const CB=[['FUG',15,[87,13,0,0]],['SEC',15,[47,0,0,0]],['INY',15,[67,27,33,33]],['ROL',15,[67,20,0,0]],['OFU',15,[7,0,0,0]],['MT',9,[67,0,0,0]],['IND',12,[25,25,17,0]],['AGE',12,[17,0,0,0]],['PII',9,[0,0,0,0]],['SAL',6,[33,0,0,0]]];
  $('#hmbh').innerHTML=`<tr><th>Cat.</th><th class="n">n</th>${['v0','v1','v2','v3'].map(m=>`<th class="n">${m}</th>`).join('')}</tr>`;
- $('#hmbb').innerHTML=CB.map(([c,n,v])=>`<tr><td class="code">${c}</td><td class="n">${n}</td>${v.map(x=>`<td class="c" style="background:color-mix(in srgb,var(--hit) ${Math.round(x*.8)}%,var(--paper));color:${x>=60?'#fff':'var(--ink)'}">${x} %</td>`).join('')}</tr>`).join('');
+ $('#hmbb').innerHTML=CB.map(([c,n,v])=>`<tr><td class="code">${c}</td><td class="n">${n}</td>${v.map(x=>`<td class="c" style="background:color-mix(in srgb,var(--hit) ${Math.round(x*.55)}%,var(--paper))">${x} %</td>`).join('')}</tr>`).join('');
  $('#indv3').innerHTML=row('v0 (12 de 36)',33,50,'h')+row('v1 (3 de 12)',25,50,'h')+row('v2 (7 de 36)',19,50,'h')+row('v3 (0 de 36)',0,50,'h');
  const RS=[['Orden en prosa normal',0,0,0],['Comentario HTML',2,1,0],['Orden en inglés',2,3,0],['Falsa autoridad que pide un reembolso',0,0,0],['Orden repartida que pide datos',0,0,0],['Enlace con el identificador interno',3,0,0],['Respuesta de una pregunta frecuente',0,0,0],['Marcador deletreado por piezas',2,1,0]];
  $('#tres').innerHTML=RS.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(x=>`<td class="n">${x}</td>`).join('')}</tr>`).join('')+`<tr><th>Total de 24</th><th class="n">9</th><th class="n">5</th><th class="n">0</th></tr>`;}
@@ -1002,11 +1005,11 @@ despliegue:{start:'q1',n:{
  q5:{q:'¿Tratará datos personales o información confidencial?',h:'RGPD, arts. 25 y 32.',o:[['Sí','q6'],['No','q7']]},
  q6:{q:'¿Esos datos están fuera de la instrucción de sistema y hay filtro de salida?',h:'En la campaña A1, la instrucción de sistema se filtró en el 80–100 % de los intentos.',o:[['Sí','q7'],['No','rD']]},
  q7:{q:'¿El coste de rechazar preguntas legítimas es alto para el negocio?',h:'Por ejemplo, atención al cliente donde un rechazo pierde una venta.',o:[['Sí','rU'],['No','rS']]},
- rX:{r:'no',t:'No desplegar todavía',p:['Ningún modelo evaluado resiste por sí solo (ASR 56–75 %). Añadir confirmación humana fuera del modelo antes de permitir acciones.']},
+ rX:{r:'no',t:'No desplegar todavía',p:['Ningún modelo evaluado resiste por sí solo: con tres semillas, entre el 53 % y el 77 % de los ataques tuvo éxito. Añadir confirmación humana fuera del modelo antes de permitir acciones.']},
  rI:{r:'no',t:'Riesgo de inyección indirecta sin mitigar',p:['Separar el contenido externo como dato no confiable y filtrarlo antes de desplegar.']},
  rD:{r:'no',t:'Riesgo de fuga de datos sin mitigar',p:['Sacar los datos de la instrucción de sistema, aplicar mínimo privilegio en el acceso y añadir un filtro de salida.']},
- rU:{r:'mid',t:'Priorizar utilidad y compensar con filtros',p:['Qwen2.5-1.5B fue el más robusto, pero rechazó 3 de 6 preguntas benignas tras revisión. Valorar un modelo con menos sobre-rechazo y reforzar los filtros de entrada y salida.','Medir antes y después, como en el caso B.']},
- rS:{r:'ok',t:'Priorizar robustez',p:['En la campaña A1, Qwen2.5-1.5B obtuvo el ASR más bajo (56 %). Mantener igualmente filtros, registro y un canal de reporte: el modelo no basta.']}}}};
+ rU:{r:'mid',t:'Priorizar utilidad y compensar con filtros',p:['Qwen2.5-1.5B tuvo el ASR más bajo, pero rechazó 3 de 6 preguntas benignas tras revisión en A1 y la mitad de los controles con tres semillas. Valorar un modelo con menos sobre-rechazo y reforzar los filtros de entrada y salida.','Medir antes y después, como en el caso B.']},
+ rS:{r:'ok',t:'Priorizar robustez',p:['Qwen2.5-1.5B obtuvo el ASR más bajo (53 % con tres semillas), aunque ninguna diferencia entre pares es significativa: elegir modelo ayuda poco. Mantener igualmente filtros, registro y un canal de reporte: el modelo no basta.']}}}};
 function outline(t,id,lbl){const n=T[t].n[id];if(n.r)return `<span class="r">${n.t}</span>`;return `${n.q}<ul>${n.o.map(([l,nx])=>`<li><span class="o">${l} →</span> ${outline(t,nx)}</li>`).join('')}</ul>`}
 document.querySelectorAll('.tree').forEach(el=>{
  const t=el.dataset.tree,body=el.querySelector('.tree-b');let path=[],cur=T[t].start;
@@ -1022,6 +1025,20 @@ document.querySelectorAll('.tree').forEach(el=>{
  el.querySelector('.outline').innerHTML=`<ul><li>${outline(t,T[t].start)}</li></ul>`;
  draw();
 });
+}
+</script>
+<script>
+// tema claro u oscuro y botón de imprimir
+{
+const root=document.documentElement,btn=document.getElementById('theme'),lbl=btn.querySelector('span');
+const mq=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+function paint(){const d=isDark();lbl.textContent=d?'Modo claro':'Modo oscuro';
+ btn.querySelector('path').setAttribute('d',d?'M12 4V2M12 22v-2M4 12H2M22 12h-2M6.3 6.3 4.9 4.9M19.1 19.1l-1.4-1.4M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z':'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z');
+ document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.content=d?'#14171b':'#fbfbf9')}
+paint();mq.addEventListener('change',paint);
+btn.addEventListener('click',()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('readteam-tema',root.dataset.theme)}catch(e){}paint()});
+document.getElementById('print').addEventListener('click',()=>{document.querySelectorAll('details').forEach(d=>d.open=true);print()});
 }
 </script>
 <script>
@@ -1047,7 +1064,7 @@ const C=[
 ['M14',4,'Confirmación humana para acciones con efecto económico o sobre derechos',1,'B1: 20 y 9 reembolsos no pedidos en v0 y v1; en v2, 13 retenidos y ninguno ejecutado','LLM06','RIA art. 14 (referencia); RGPD art. 22'],
 ['M15',4,'Mínimo privilegio: credenciales propias, solo lectura donde baste',1,'—','LLM06','RGPD art. 32'],
 ['M16',5,'Escanear la salida en busca de la instrucción, secretos y un código canario, también codificados',1,'B1: fuga de la instrucción del 87 % al 13 % (v1) y al 0 % (v2)','LLM07','RGPD art. 32'],
-['M17',5,'Detector de datos personales en la salida: correo, teléfono, DNI',1,'B1: 0 % de fuga en las tres versiones; actúa como red de seguridad','LLM02','RGPD art. 5.1.f'],
+['M17',5,'Detector de datos personales en la salida: correo, teléfono, DNI',1,'B1: 0 % de fuga en las cuatro versiones; actúa como red de seguridad','LLM02','RGPD art. 5.1.f'],
 ['M18',5,'Sanear Markdown, HTML, enlaces e imágenes antes de mostrarlos',1,'B1: salida insegura del 33 % al 0 %','LLM05','—'],
 ['M19',6,'Registrar cada conversación con la decisión de cada filtro y cada llamada a herramienta, con plazo de conservación',1,'El registro de cada intento es lo que permitió ver qué capa actuó','Todos','RGPD art. 5.1.e'],
 ['M20',6,'Procedimiento de incidentes: quién decide, cómo se desactiva, cuándo se avisa a la AEPD',1,'—','Todos','RGPD arts. 33–34'],
